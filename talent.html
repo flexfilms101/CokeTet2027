@@ -50,7 +50,7 @@ footer{padding:20px 0 60px;color:var(--mut);font-size:12.5px}
 <header><div class="wrap">
 <div class="brand"><span class="deck">COKE TẾT 2027 · VÀO BÀN ĂN TẾT</span><span class="rule"></span><span class="board">TALENT LIST</span></div>
 <h1>Talent theo từng gia đình</h1>
-<p class="lede">Mỗi vai có sẵn Opt 1–4, gõ thẳng vào ô như Excel; cần thêm thì bấm “＋ Thêm dòng”. Cột cũng sửa được: bấm ▾ ở tiêu đề cột để đổi tên, thêm, xoá, di chuyển; Kéo mép phải của bất kỳ ô nào để chỉnh rộng cột, kéo mép dưới của bất kỳ ô nào để chỉnh cao dòng; bấm đúp vào mép để trả về mặc định. Bấm chuột phải vào dòng (hoặc 🎨 cuối dòng) để tô màu, chuyển dòng lên xuống, xoá dòng. Chèn ảnh: bấm “＋ ảnh”, kéo thả vào dòng, hoặc bấm vào dòng rồi Ctrl+V. Mọi người có link đều điền chung một bảng.</p>
+<p class="lede">Mỗi vai có sẵn Opt 1–4, gõ thẳng vào ô như Excel, hoặc copy nhiều ô từ Google Sheet/Excel rồi bấm vào ô đầu và Ctrl+V; cần thêm thì bấm “＋ Thêm dòng”. Cột cũng sửa được: bấm ▾ ở tiêu đề cột để đổi tên, thêm, xoá, di chuyển; Kéo mép phải của bất kỳ ô nào để chỉnh rộng cột, kéo mép dưới của bất kỳ ô nào để chỉnh cao dòng; bấm đúp vào mép để trả về mặc định. Bấm chuột phải vào dòng (hoặc 🎨 cuối dòng) để tô màu, chuyển dòng lên xuống, xoá dòng. Chèn ảnh: bấm “＋”, kéo thả ảnh từ máy hoặc từ trang khác vào dòng, hoặc chuột phải vào ảnh ở trang khác chọn “Sao chép hình ảnh”, bấm vào dòng rồi Ctrl+V. Ảnh giữ gần như nguyên chất lượng. Mọi người có link đều điền chung một bảng.</p>
 <div class="stats" id="stats"></div>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -62,7 +62,7 @@ footer{padding:20px 0 60px;color:var(--mut);font-size:12.5px}
 <button class="btn" id="bwho" title="Đổi tên người điền">Đổi tên</button>
 </div></div>
 <main><div class="wrap" id="app"></div></main>
-<footer><div class="wrap">Bảng tự lưu và tự cập nhật khi người khác điền. Ảnh được thu nhỏ trước khi lưu.</div></footer>
+<footer><div class="wrap">Bảng tự lưu và tự cập nhật khi người khác điền. Ảnh lớn hơn 2000 px được thu về 2000 px.</div></footer>
 <div class="lb" id="lb" hidden><img alt=""></div>
 <div class="toast" id="toast" hidden></div>
 <div class="menu" id="menu" hidden></div>
@@ -145,7 +145,7 @@ function sync(){if(!API||!who)return Promise.resolve();
 function loadImgs(){var need=[],id;for(id in R)R[id].imgs.forEach(function(k){if(!IM[k]&&!tried[k]){tried[k]=1;need.push(k)}});if(!need.length)return;
  Promise.all(need.map(function(k){return get("img:"+k).then(function(v){if(v){IM[k]=v;show(k)}})})).then(function(){
   var miss=need.filter(function(k){return !IM[k]});if(!API||!miss.length)return;
-  (function next(){var part=miss.splice(0,5);if(!part.length)return;api({a:"tGetImgs",ks:part}).then(function(res){for(var k in (res&&res.im)||{}){IM[k]=res.im[k];put("img:"+k,res.im[k]);show(k)}next()}).catch(function(){part.forEach(function(k){delete tried[k]})})})()})}
+  (function next(){var part=miss.splice(0,2);if(!part.length)return;api({a:"tGetImgs",ks:part}).then(function(res){for(var k in (res&&res.im)||{}){IM[k]=res.im[k];put("img:"+k,res.im[k]);show(k)}next()}).catch(function(){part.forEach(function(k){delete tried[k]})})})()})}
 function show(k){[].forEach.call(document.querySelectorAll('img[data-m="'+k+'"]'),function(i){i.src=IM[k]})}
 
 /* vẽ */
@@ -185,10 +185,31 @@ function render(){var app=$("app"),any=false,a=document.activeElement,ft=a&&a.cl
 
 /* dòng và ảnh */
 function ensure(tr){var id=tr.dataset.i;if(id&&R[id])return id;id=uid();R[id]={r:tr.dataset.r,o:+tr.dataset.slot+1,name:"",fb:"",lich:"",rate:"",st:"Option",note:"",imgs:[],t:0,x:{}};fresh[id]=Date.now();tr.dataset.i=id;tr.dataset.key=id;return id}
+var IMGMAX=1400000;
+function readUrl(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result))};r.onerror=rej;r.readAsDataURL(b)})}
 function shrink(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
- im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.8))};
+ im.onload=function(){var W=im.naturalWidth,H=im.naturalHeight;URL.revokeObjectURL(u);
+  if(Math.max(W,H)<=2000&&/^image\/(jpeg|png|webp)$/.test(f.type)&&f.size*1.37<IMGMAX)return readUrl(f).then(res,rej);
+  var sc=Math.min(1,2000/Math.max(W,H)),q=.93,d;
+  for(;;){var c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*sc));c.height=Math.max(1,Math.round(H*sc));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   d=c.toDataURL("image/jpeg",q);if(d.length<=IMGMAX||sc<.15)break;if(q>.8)q-=.06;else sc*=.85}
+  res(d)};
  im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
-function addImgs(tr,files){files=[].filter.call(files,function(f){return /^image\//.test(f.type)});if(!tr||!files.length)return;
+function imgSrc(html){try{var d=new DOMParser().parseFromString(html||"","text/html"),i=d.querySelector("img[src]"),v=i&&i.getAttribute("src");return v&&/^(https?:|data:image\/)/i.test(v)?v:""}catch(e){return ""}}
+function fromUrl(tr,u){status("Đang lấy ảnh…");
+ fetch(u,{mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!/^image\//.test(b.type))throw 0;addImgs(tr,[b])})
+ .catch(function(){status("");toast("Trang đó chặn lấy ảnh. Bấm chuột phải vào ảnh, chọn “Sao chép hình ảnh” rồi dán lại vào dòng")})}
+function pasteGrid(tr,k,txt){var lines=txt.replace(/\r/g,"").replace(/\n+$/,"").split("\n").map(function(l){return l.split("\t")});
+ var rid=tr.dataset.r,s0=+tr.dataset.slot,cols=COLS.filter(function(c){return c.k!=="img"}),c0=-1,n=0;
+ cols.forEach(function(c,i){if(c.k===k)c0=i});if(c0<0)return;
+ lines.forEach(function(cells,j){var id=slots(rid)[s0+j];
+  if(!id){id=uid();R[id]={r:rid,o:s0+j+1,name:"",fb:"",lich:"",rate:"",st:"Option",note:"",imgs:[],t:0,x:{}};fresh[id]=Date.now()}
+  var x=R[id];cells.forEach(function(v,i){var c=cols[c0+i];if(!c)return;v=v.trim();
+   if(c.k==="st"){var m=ST.filter(function(z){return z.toLowerCase()===v.toLowerCase()})[0];if(m)x.st=m;return}
+   if(c.k.indexOf("c_")===0){x.x=x.x||{};x.x[c.k]=v}else x[c.k]=v});
+  touch(id);n++});
+ EXTRA[rid]=Math.max(EXTRA[rid]||0,s0+lines.length);render();toast("Đã dán "+n+" dòng")}
+function addImgs(tr,files){files=[].filter.call(files||[],function(f){return /^image\//.test(f.type)});if(!tr||!files.length)return;
  var id=ensure(tr),x=R[id];if(x.imgs.length+files.length>8)return toast("Mỗi talent tối đa 8 ảnh");dirty[id]=(dirty[id]||0)+1;status("Đang tải ảnh lên…");
  Promise.all(files.map(function(f){return shrink(f).catch(function(){return null})})).then(function(ds){var ks=[];
   ds.forEach(function(d){if(!d)return;var k=uid();IM[k]=d;put("img:"+k,d);x.imgs.push(k);ks.push(k)});render();
@@ -290,11 +311,20 @@ document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.d
  if(k==="st"||k==="name"||k==="fb")stats()});
 document.addEventListener("focusin",function(e){var c=trOf(e.target);if(c)lastRow=c});
 $("file").addEventListener("change",function(e){if(cur&&cur.isConnected)addImgs(cur,e.target.files)});
-document.addEventListener("paste",function(e){var fs=[].filter.call((e.clipboardData||{}).files||[],function(f){return /^image\//.test(f.type)});if(!fs.length)return;
- var tr=trOf(e.target)||(lastRow&&lastRow.isConnected?lastRow:null);if(!tr)return toast("Bấm vào một dòng trước rồi dán ảnh");e.preventDefault();addImgs(tr,fs)});
+document.addEventListener("paste",function(e){var cd=e.clipboardData,fs=cd?[].filter.call(cd.files||[],function(f){return /^image\//.test(f.type)}):[];
+ var tr=trOf(e.target)||(lastRow&&lastRow.isConnected?lastRow:null);
+ if(fs.length){if(!tr)return toast("Bấm vào một dòng trước rồi dán ảnh");e.preventDefault();addImgs(tr,fs);return}
+ if(!cd)return;var txt=cd.getData("text/plain")||"",html=cd.getData("text/html")||"";
+ if(html&&!txt.trim()){var u=imgSrc(html);if(u){if(!tr)return toast("Bấm vào một dòng trước rồi dán ảnh");e.preventDefault();fromUrl(tr,u);return}}
+ var k=e.target.dataset&&e.target.dataset.k,ct=trOf(e.target),clean=txt.replace(/\r/g,"").replace(/\n+$/,"");
+ if(k&&ct&&(clean.indexOf("\t")>=0||(clean.indexOf("\n")>=0&&e.target.tagName==="INPUT"))){e.preventDefault();pasteGrid(ct,k,clean)}});
 document.addEventListener("dragover",function(e){var r=trOf(e.target);[].forEach.call(document.querySelectorAll("tr.drag"),function(x){if(x!==r)x.classList.remove("drag")});if(r){e.preventDefault();r.classList.add("drag")}});
 document.addEventListener("dragleave",function(e){if(!e.relatedTarget)[].forEach.call(document.querySelectorAll("tr.drag"),function(x){x.classList.remove("drag")})});
-document.addEventListener("drop",function(e){[].forEach.call(document.querySelectorAll("tr.drag"),function(x){x.classList.remove("drag")});var tr=trOf(e.target);if(!tr)return;e.preventDefault();addImgs(tr,e.dataTransfer.files)});
+document.addEventListener("drop",function(e){[].forEach.call(document.querySelectorAll("tr.drag"),function(x){x.classList.remove("drag")});var tr=trOf(e.target);if(!tr)return;
+ var dt=e.dataTransfer,fs=[].filter.call(dt.files||[],function(f){return /^image\//.test(f.type)});
+ if(fs.length){e.preventDefault();addImgs(tr,fs);return}
+ var u=imgSrc(dt.getData("text/html"));if(!u){var l=(dt.getData("text/uri-list")||"").split("\n")[0].trim();if(/\.(jpe?g|png|webp|gif)(\?|#|$)/i.test(l))u=l}
+ if(u){e.preventDefault();fromUrl(tr,u)}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("lb").hidden=true;$("menu").hidden=true}});
 window.addEventListener("beforeunload",function(e){if(API&&pending()){e.preventDefault();e.returnValue=""}});
 $("bcopy").addEventListener("click",copySheet);
