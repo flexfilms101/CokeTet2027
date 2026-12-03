@@ -107,7 +107,7 @@ var ST=["Option","Đã hỏi lịch","Gửi agency","Chốt","Loại"],FIELDS=["
 var ALL=[],BY={};
 STORIES.forEach(function(s){s[3].forEach(function(r,i){var o={id:s[0]+"-"+i,s:s[0],sn:s[1],vn:r[0],en:r[1],ty:r[2],k:r[2]==="Main"?"main":r[2]==="Support"?"sup":"ext",ga:r[3],acc:r[4],qty:r[5]};ALL.push(o);BY[o.id]=o})});
 
-var DEF=[{k:"img",l:"Ảnh",w:150},{k:"name",l:"Tên",w:180},{k:"fb",l:"Link FB",w:260},{k:"lich",l:"Lịch",w:130},{k:"rate",l:"Rate",w:120},{k:"st",l:"Status",w:125},{k:"note",l:"Note",w:215}];
+var DEF=[{k:"img",l:"Ảnh",w:150},{k:"name",l:"Tên",w:180},{k:"fb",l:"Link FB",w:240},{k:"c_vid",l:"Video / Link diễn",w:220},{k:"lich",l:"Lịch",w:130},{k:"rate",l:"Rate",w:120},{k:"st",l:"Status",w:125},{k:"note",l:"Note",w:215}];
 var COLS=JSON.parse(JSON.stringify(DEF)),cfgStr="",cfgAt=0,CK="coketet-talent-cols";
 function valid(str){try{var a=JSON.parse(str);if(!Array.isArray(a)||!a.length||a.length>20)return null;var seen={},out=[];a.forEach(function(c){if(!c||!/^(img|name|fb|lich|rate|st|note|c_[a-z0-9]+)$/.test(c.k)||seen[c.k])return;seen[c.k]=1;out.push({k:c.k,l:String(c.l||"").slice(0,40)||"Cột",w:Math.max(60,Math.min(600,+c.w||140))})});return out.length?out:null}catch(e){return null}}
 function saveCfg(){cfgStr=JSON.stringify(COLS);cfgAt=Date.now();if(!API){try{localStorage.setItem(CK,cfgStr)}catch(e){}return}status("Đang lưu…");api({a:"tCfg",cfg:cfgStr}).then(function(res){if(!res||!res.ok)throw 0;if(!pending())status("Đã lưu")}).catch(function(){status("Chưa lưu được bố cục cột",true)})}
@@ -162,7 +162,7 @@ function cell(c,x){var k=c.k,i;
  if(k==="st")return h("td",{},[h("select",{"data-k":"st","aria-label":c.l,cls:"st st"+Math.max(0,ST.indexOf(x.st))},ST.map(function(s){return h("option",{value:s,text:s,selected:s===x.st})}))]);
  if(k==="note"){i=h("textarea",{"data-k":"note",rows:"1","aria-label":c.l});i.value=x.note||"";return h("td",{},[i])}
  i=h("input",{"data-k":k,"aria-label":c.l,cls:k==="name"?"nm":null});i.value=(k.indexOf("c_")===0?(x.x||{})[k]:x[k])||"";
- if(k==="fb"){var link=url(x.fb);return h("td",{cls:"fb"},[i,h("a",{href:link||"#",target:"_blank",rel:"noopener noreferrer",hidden:!link,text:"Mở"})])}
+ if(k==="fb"||k==="c_vid"){var link=url(i.value);return h("td",{cls:"fb"},[i,h("a",{href:link||"#",target:"_blank",rel:"noopener noreferrer",hidden:!link,text:"Mở"})])}
  return h("td",{},[i])}
 function hex(v){return /^#[0-9a-f]{6}$/i.test(v||"")?v:""}
 function rowEl(r,id,slot){var x=id?R[id]:{imgs:[],st:"Option"},X=x.x||{},rc=hex(X._c),FL=X._f||{},hh=Math.max(0,Math.min(400,+X._h||0));
@@ -285,7 +285,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  if(act==="zoom"){$("lb").querySelector("img").src=b.src;$("lb").hidden=false}
  else if(act==="rmimg"){var k=x.imgs.splice(n,1)[0];render();api({a:"tDelImg",k:k}).catch(function(){});touch(id)}});
 document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.k,tr=trOf(e.target);if(!k||!tr||(FIELDS.indexOf(k)<0&&!/^c_[a-z0-9]+$/.test(k)))return;var id=ensure(tr),x=R[id];if(k.charAt(1)==="_"){x.x=x.x||{};x.x[k]=e.target.value}else x[k]=e.target.value;touch(id);
- if(k==="fb"){var a=tr.querySelector(".fb a"),u=url(x.fb);if(a){a.hidden=!u;a.href=u||"#"}}
+ if(k==="fb"||k==="c_vid"){var a=e.target.parentNode.querySelector("a"),u=url(e.target.value);if(a){a.hidden=!u;a.href=u||"#"}}
  if(k==="st"){e.target.className="st st"+Math.max(0,ST.indexOf(x.st));tr.classList.toggle("s-loai",x.st==="Loại")}
  if(k==="st"||k==="name"||k==="fb")stats()});
 document.addEventListener("focusin",function(e){var c=trOf(e.target);if(c)lastRow=c});
