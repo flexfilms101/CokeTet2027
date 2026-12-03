@@ -29,6 +29,7 @@ td.fb{position:relative} td.fb input{padding-right:44px} td.fb a{position:absolu
 td.ph{padding:5px} .pics{display:flex;gap:4px;flex-wrap:wrap} .th{position:relative;width:calc((var(--rh,46px) - 10px)*.75);height:calc(var(--rh,46px) - 10px);border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--panel)} .th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
 .th button{position:absolute;top:0;right:0;border:0;background:rgba(58,26,18,.8);color:#fff;font-size:11px;line-height:1;padding:1px 3px} .thadd{width:26px;height:calc(var(--rh,46px) - 10px);border:1.5px dashed var(--goldline);border-radius:4px;background:none;color:var(--gold);font-weight:700;font-size:11px}
 td.x{text-align:center;background:var(--surface)} .del,.fill{border:0;background:none;color:var(--mut);font-size:15px;padding:6px 3px} td.x{white-space:nowrap;vertical-align:middle}
+.rs-row,.rs-row *{cursor:row-resize!important} .rs-col,.rs-col *{cursor:col-resize!important} .rs-row,.rs-col{user-select:none}
 .rr{position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:1}
 td select.st{margin:8px 6px;width:calc(100% - 12px);min-height:28px;height:28px;padding:2px 6px;border-radius:6px;font-weight:700;font-size:12.5px} select.st option{background:#fff;color:var(--ink);font-weight:500}
 .st0{background:#EFE7D6}.st1{background:#FFE08A}.st2{background:#BFD9FF}.st3{background:#1F6B3A;color:#fff}.st4{background:#C8102E;color:#fff}
@@ -49,7 +50,7 @@ footer{padding:20px 0 60px;color:var(--mut);font-size:12.5px}
 <header><div class="wrap">
 <div class="brand"><span class="deck">COKE TẾT 2027 · VÀO BÀN ĂN TẾT</span><span class="rule"></span><span class="board">TALENT LIST</span></div>
 <h1>Talent theo từng gia đình</h1>
-<p class="lede">Mỗi vai có sẵn Opt 1–4, gõ thẳng vào ô như Excel; cần thêm thì bấm “＋ Thêm dòng”. Cột cũng sửa được: bấm ▾ ở tiêu đề cột để đổi tên, thêm, xoá, di chuyển; kéo mép cột để chỉnh rộng, kéo mép dưới ô “Opt” để chỉnh cao dòng. Tô màu: bấm chuột phải vào ô, hoặc bấm 🎨 cuối dòng. Chèn ảnh: bấm “＋ ảnh”, kéo thả vào dòng, hoặc bấm vào dòng rồi Ctrl+V. Mọi người có link đều điền chung một bảng.</p>
+<p class="lede">Mỗi vai có sẵn Opt 1–4, gõ thẳng vào ô như Excel; cần thêm thì bấm “＋ Thêm dòng”. Cột cũng sửa được: bấm ▾ ở tiêu đề cột để đổi tên, thêm, xoá, di chuyển; Kéo mép phải của bất kỳ ô nào để chỉnh rộng cột, kéo mép dưới của bất kỳ ô nào để chỉnh cao dòng; bấm đúp vào mép để trả về mặc định. Bấm chuột phải vào dòng (hoặc 🎨 cuối dòng) để tô màu, chuyển dòng lên xuống, xoá dòng. Chèn ảnh: bấm “＋ ảnh”, kéo thả vào dòng, hoặc bấm vào dòng rồi Ctrl+V. Mọi người có link đều điền chung một bảng.</p>
 <div class="stats" id="stats"></div>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -223,7 +224,8 @@ var PAL=["#FFF2B3","#FFD9B3","#FFC9C9","#F7C6E8","#D9D2F0","#CFE2FF","#D5EED5","
 function fillMenu(tr,k,px,py){fillT={tr:tr,k:k};var m=$("menu");m.textContent="";
  var mk=function(label,scope){m.appendChild(h("div",{cls:"ml",text:label}));m.appendChild(h("div",{cls:"sw"},PAL.map(function(c){return h("button",{"data-fill":c,"data-scope":scope,style:"background:"+c,title:"Tô màu","aria-label":"Tô màu "+c})}).concat([h("button",{"data-fill":"","data-scope":scope,title:"Bỏ màu","aria-label":"Bỏ màu",text:"✕"})])))};
  if(k)mk("Tô ô này","cell");mk("Tô cả dòng","row");
- m.hidden=false;m.style.top=Math.max(8,Math.min(window.innerHeight-140,py))+"px";m.style.left=Math.max(8,Math.min(window.innerWidth-260,px))+"px"}
+ [["Chuyển dòng lên","up"],["Chuyển dòng xuống","down"],["Xoá dòng","del"]].forEach(function(it){m.appendChild(h("button",{"data-rowact":it[1],text:it[0]}))});
+ m.hidden=false;m.style.top=Math.max(8,Math.min(window.innerHeight-250,py))+"px";m.style.left=Math.max(8,Math.min(window.innerWidth-260,px))+"px"}
 function applyFill(c,scope){var tr=fillT&&fillT.tr;if(!tr||!tr.isConnected)return;var id=ensure(tr),x=R[id];x.x=x.x||{};
  if(scope==="row"){if(c)x.x._c=c;else{delete x.x._c;delete x.x._f}}else{x.x._f=x.x._f||{};if(c)x.x._f[fillT.k]=c;else delete x.x._f[fillT.k]}
  touch(id);render()}
@@ -235,9 +237,35 @@ document.addEventListener("mousedown",function(e){var z=e.target.closest&&e.targ
  var up=function(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);if(hh===h0||!tr.isConnected)return;var id=ensure(tr);R[id].x=R[id].x||{};R[id].x._h=hh;touch(id)};
  document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up)});
 
+function rowAct(a){var tr=fillT&&fillT.tr;if(!tr||!tr.isConnected)return;
+ if(a==="del"){tr.querySelector(".del").click();return}
+ var rid=tr.dataset.r,sl=slots(rid),s0=+tr.dataset.slot,t=s0+(a==="up"?-1:1);if(t<0||t>=sl.length)return toast(a==="up"?"Đang ở dòng đầu của vai này":"Đang ở dòng cuối của vai này");
+ var id=ensure(tr),other=sl[t];R[id].o=t+1;touch(id);if(other&&other!==id){R[other].o=s0+1;touch(other)}render()}
+/* kéo mép ô để chỉnh cao dòng, rộng cột */
+var edge=null,drag=false;
+function edgeAt(e){var c=e.target.closest&&e.target.closest(".tw td,.tw th");if(!c)return null;var tr=c.parentNode,b=c.getBoundingClientRect(),card=tr.classList.contains("card");
+ if(card&&b.bottom-e.clientY<=5)return {t:"row",tr:tr};
+ var i=[].indexOf.call(tr.children,c)-1;if((card||tr.parentNode.tagName==="THEAD")&&COLS[i]&&b.right-e.clientX<=5)return {t:"col",i:i};
+ return null}
+function cur2(){var d=document.documentElement;d.classList.toggle("rs-row",!!edge&&edge.t==="row");d.classList.toggle("rs-col",!!edge&&edge.t==="col")}
+document.addEventListener("mousemove",function(e){if(drag)return;edge=edgeAt(e);cur2()});
+document.addEventListener("mousedown",function(e){if(e.button||drag)return;edge=edgeAt(e);if(!edge)return;e.preventDefault();e.stopPropagation();drag=true;cur2();var g=edge,mv,done;
+ if(g.t==="row"){var tr=g.tr,y0=e.clientY,h0=tr.offsetHeight,hh=h0;
+  mv=function(ev){hh=Math.max(34,Math.min(400,h0+ev.clientY-y0));tr.style.height=hh+"px";tr.style.setProperty("--rh",hh+"px")};
+  done=function(){if(hh===h0||!tr.isConnected)return;var id=ensure(tr);R[id].x=R[id].x||{};R[id].x._h=hh;touch(id)}}
+ else{var i=g.i,x0=e.clientX,w0=COLS[i].w,w=w0,col=document.querySelectorAll("colgroup col")[i+1];
+  mv=function(ev){w=Math.max(60,Math.min(600,w0+ev.clientX-x0));col.style.width=w+"px"};
+  done=function(){if(w!==w0&&COLS[i]){COLS[i].w=w;saveCfg();render()}}}
+ var up=function(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);drag=false;edge=null;cur2();done()};
+ document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up)},true);
+document.addEventListener("dblclick",function(e){var g=edgeAt(e);if(!g)return;e.preventDefault();
+ if(g.t==="row"){var id=g.tr.dataset.i;if(id&&R[id]&&R[id].x&&R[id].x._h){delete R[id].x._h;touch(id);render()}}
+ else{var c=COLS[g.i],d=DEF.filter(function(x){return x.k===c.k})[0];c.w=d?d.w:150;saveCfg();render()}});
+
 /* sự kiện */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]"),ch=e.target.closest(".chip"),tr,x,id,n;
- var hm=e.target.closest(".hm"),cm=e.target.closest("[data-cm]"),fl=e.target.closest("[data-fill]");
+ var hm=e.target.closest(".hm"),cm=e.target.closest("[data-cm]"),fl=e.target.closest("[data-fill]"),ra=e.target.closest("[data-rowact]");
+ if(ra){$("menu").hidden=true;rowAct(ra.dataset.rowact);return}
  if(fl){$("menu").hidden=true;applyFill(fl.dataset.fill,fl.dataset.scope);return}
  if(cm){$("menu").hidden=true;colAct(cm.dataset.cm,+cm.dataset.col);return}
  if(hm){colMenu(+hm.dataset.col,hm);return}
