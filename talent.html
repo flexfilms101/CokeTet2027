@@ -68,7 +68,7 @@ footer{padding:20px 0 60px;color:var(--mut);font-size:12.5px}
 <div class="lb" id="lb" hidden><img alt=""></div>
 <div class="toast" id="toast" hidden></div>
 <div class="menu" id="menu" hidden></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
 <dialog id="who"><form method="dialog" id="wf"><h2>Vào bảng talent</h2>
 <label>Tên của bạn<input id="wn" autocomplete="name" required maxlength="40"></label>
 <label>Mã truy cập của đoàn<input id="wc" autocomplete="off" required maxlength="40"></label>
@@ -216,12 +216,32 @@ function pasteGrid(tr,k,txt){var lines=txt.replace(/\r/g,"").replace(/\n+$/,"").
    if(c.k.indexOf("c_")===0){x.x=x.x||{};x.x[c.k]=v}else x[c.k]=v});
   touch(id);n++});
  EXTRA[rid]=Math.max(EXTRA[rid]||0,s0+lines.length);render();toast("Đã dán "+n+" dòng")}
-function addImgs(tr,files){files=[].filter.call(files||[],function(f){return /^image\//.test(f.type)});if(!tr||!files.length)return;
- var id=ensure(tr),x=R[id];if(x.imgs.length+files.length>8)return toast("Mỗi talent tối đa 8 ảnh");dirty[id]=(dirty[id]||0)+1;status("Đang tải ảnh lên…");
- Promise.all(files.map(function(f){return shrink(f).catch(function(){return null})})).then(function(ds){var ks=[];
-  ds.forEach(function(d){if(!d)return;var k=uid();IM[k]=d;put("img:"+k,d);x.imgs.push(k);ks.push(k)});render();
-  return ks.reduce(function(p,k){return p.then(function(){return api({a:"tImg",k:k,data:IM[k]}).then(function(res){if(!res||!res.ok)throw new Error("img")})})},Promise.resolve())})
- .then(function(){send(id)}).catch(function(){status("Ảnh chưa tải lên được",true);toast("Ảnh chưa tải lên được, thử lại sau");send(id)})}
+function isImg(f){return !!f&&(/^image\//.test(f.type||"")||/\.(jpe?g|jfif|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name||""))}
+function isHeic(f){return /hei[cf]/i.test(f.type||"")||/\.(heic|heif)$/i.test(f.name||"")}
+var heicLib=null;
+function loadHeic(){return heicLib||(heicLib=new Promise(function(res,rej){var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+ sc.onload=function(){window.heic2any?res(window.heic2any):(heicLib=null,rej())};sc.onerror=function(){heicLib=null;rej()};document.head.appendChild(sc)}))}
+function prep(f){return shrink(f).catch(function(){if(!isHeic(f))throw new Error("decode");status("Đang đổi ảnh HEIC…");
+ return loadHeic().then(function(h){return h({blob:f,toType:"image/jpeg",quality:.92})}).then(function(b){return shrink(Array.isArray(b)?b[0]:b)})})}
+function snap(tr){return tr?{dataset:{r:tr.dataset.r,slot:tr.dataset.slot,i:tr.dataset.i||""}}:null}
+function addImgs(tr,files){var all=[].slice.call(files||[]);files=all.filter(isImg);if(!tr)return;
+ if(!files.length){if(all.length)toast("File này không phải ảnh");return}
+ var rid=tr.dataset.r,slot=+tr.dataset.slot,id0=tr.dataset.i&&R[tr.dataset.i]?tr.dataset.i:(slots(rid)[slot]||null);
+ if((id0?R[id0].imgs.length:0)+files.length>8)return toast("Mỗi talent tối đa 8 ảnh");
+ status("Đang xử lý ảnh…");
+ Promise.all(files.map(function(f){return prep(f).catch(function(){return null})})).then(function(ds){
+  var ok=ds.filter(Boolean),bad=files.filter(function(f,i){return !ds[i]});
+  if(bad.length)toast("Không đọc được "+bad.length+" ảnh"+(bad.some(isHeic)?" HEIC. Thử chụp màn hình ảnh đó rồi dán vào":"")+": "+bad.map(function(f){return f.name||f.type||"ảnh"}).join(", "));
+  if(!ok.length){status(bad.length?"Chưa chèn được ảnh":"",!!bad.length);return}
+  var id=id0&&R[id0]?id0:(slots(rid)[slot]||null);
+  if(!id||!R[id]){id=uid();R[id]={r:rid,o:slot+1,name:"",fb:"",lich:"",rate:"",st:"Option",note:"",imgs:[],t:0,x:{}};fresh[id]=Date.now()}
+  var x=R[id],ks=[];dirty[id]=(dirty[id]||0)+1;
+  ok.forEach(function(d){var k=uid();IM[k]=d;put("img:"+k,d);x.imgs.push(k);ks.push(k)});render();status("Đang tải ảnh lên…");
+  var failed=[];
+  return ks.reduce(function(p,k){return p.then(function(){return api({a:"tImg",k:k,data:IM[k]}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.err||"img")}).catch(function(e){
+   return new Promise(function(r){setTimeout(r,1500)}).then(function(){return api({a:"tImg",k:k,data:IM[k]})}).then(function(res){if(!res||!res.ok)throw 0}).catch(function(){failed.push(k)})})})},Promise.resolve())
+  .then(function(){if(failed.length){x.imgs=x.imgs.filter(function(k){return failed.indexOf(k)<0});render();status("Có ảnh chưa tải lên được",true);toast(failed.length+" ảnh chưa tải lên được, chèn lại giúp")}
+   send(id)})})}
 function trOf(el){return el&&el.closest?el.closest("tr.card"):null}
 
 function copySheet(){var rows=[],n=0;ALL.forEach(function(r){real(r.id).forEach(function(t){n++;rows.push([n,t.name,url(t.fb),r.vn+" ("+r.sn+")",t.lich,t.rate,t.st].map(function(v){return String(v).replace(/[\t\r\n]+/g," ")}).join("\t"))})});
@@ -294,10 +314,10 @@ document.addEventListener("dblclick",function(e){var g=edgeAt(e);if(!g)return;e.
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]"),ch=e.target.closest(".chip"),tr,x,id,n;
  var hm=e.target.closest(".hm"),cm=e.target.closest("[data-cm]"),dy=e.target.closest("[data-day]"),fl=e.target.closest("[data-fill]"),ra=e.target.closest("[data-rowact]");
  if(ra){$("menu").hidden=true;rowAct(ra.dataset.rowact);return}
- if(dy){var dtr=trOf(dy);if(!dtr)return;var did=ensure(dtr),dx=R[did],cur=daysOf(dx.lich),d=dy.dataset.day;
-  if(d==="all")cur=cur.length===3?[]:DAYS.slice();else cur=cur.indexOf(d)>=0?cur.filter(function(z){return z!==d}):DAYS.filter(function(z){return z===d||cur.indexOf(z)>=0});
-  dx.lich=daysTxt(cur);touch(did);
-  [].forEach.call(dtr.querySelectorAll("[data-day]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.day==="all"?cur.length===3:cur.indexOf(b.dataset.day)>=0))});stats();return}
+ if(dy){var dtr=trOf(dy);if(!dtr)return;var did=ensure(dtr),dx=R[did],sel=daysOf(dx.lich),d=dy.dataset.day;
+  if(d==="all")sel=sel.length===3?[]:DAYS.slice();else sel=sel.indexOf(d)>=0?sel.filter(function(z){return z!==d}):DAYS.filter(function(z){return z===d||sel.indexOf(z)>=0});
+  dx.lich=daysTxt(sel);touch(did);
+  [].forEach.call(dtr.querySelectorAll("[data-day]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.day==="all"?sel.length===3:sel.indexOf(b.dataset.day)>=0))});stats();return}
  if(fl){$("menu").hidden=true;applyFill(fl.dataset.fill,fl.dataset.scope);return}
  if(cm){$("menu").hidden=true;colAct(cm.dataset.cm,+cm.dataset.col);return}
  if(hm){colMenu(+hm.dataset.col,hm);return}
@@ -308,7 +328,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  if(act==="add"){var rid=b.closest("tr").dataset.r;EXTRA[rid]=slots(rid).length+1;render();var q=document.querySelectorAll('tr.card[data-r="'+rid+'"] .nm');q[q.length-1].focus();return}
  tr=trOf(b);if(!tr)return;
  if(act==="fill"){var bb=b.getBoundingClientRect();fillMenu(tr,null,bb.left-210,bb.bottom+4);return}
- if(act==="pick"){cur=tr;$("file").value="";$("file").click();return}
+ if(act==="pick"){cur=snap(tr);$("file").value="";$("file").click();return}
  id=tr.dataset.i;x=R[id];
  if(act==="del"){var rd=tr.dataset.r;
   if(x){if(has(x)&&!confirm("Xoá talent "+(x.name||"này")+"?"))return;delete R[id];delete dirty[id];clearTimeout(timers[id]);gone[id]=1;api({a:"tDel",id:id}).catch(function(){status("Chưa xoá được trên máy chủ",true)})}
@@ -320,10 +340,11 @@ document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.d
  if(k==="fb"||k==="c_vid"){var a=e.target.parentNode.querySelector("a"),u=url(e.target.value);if(a){a.hidden=!u;a.href=u||"#"}}
  if(k==="st"){e.target.className="st st"+Math.max(0,ST.indexOf(x.st));tr.classList.toggle("s-loai",x.st==="Loại")}
  if(k==="st"||k==="name"||k==="fb")stats()});
-document.addEventListener("focusin",function(e){var c=trOf(e.target);if(c)lastRow=c});
-$("file").addEventListener("change",function(e){if(cur&&cur.isConnected)addImgs(cur,e.target.files)});
-document.addEventListener("paste",function(e){var cd=e.clipboardData,fs=cd?[].filter.call(cd.files||[],function(f){return /^image\//.test(f.type)}):[];
- var tr=trOf(e.target)||(lastRow&&lastRow.isConnected?lastRow:null);
+document.addEventListener("focusin",function(e){var c=trOf(e.target);if(c)lastRow=snap(c)});
+document.addEventListener("mousedown",function(e){var c=trOf(e.target);if(c)lastRow=snap(c)},true);
+$("file").addEventListener("change",function(e){if(cur)addImgs(cur,e.target.files)});
+document.addEventListener("paste",function(e){var cd=e.clipboardData,fs=cd?[].filter.call(cd.files||[],isImg):[];
+ var tr=trOf(e.target)||lastRow;
  if(fs.length){if(!tr)return toast("Bấm vào một dòng trước rồi dán ảnh");e.preventDefault();addImgs(tr,fs);return}
  if(!cd)return;var txt=cd.getData("text/plain")||"",html=cd.getData("text/html")||"";
  if(html&&!txt.trim()){var u=imgSrc(html);if(u){if(!tr)return toast("Bấm vào một dòng trước rồi dán ảnh");e.preventDefault();fromUrl(tr,u);return}}
@@ -332,7 +353,7 @@ document.addEventListener("paste",function(e){var cd=e.clipboardData,fs=cd?[].fi
 document.addEventListener("dragover",function(e){var r=trOf(e.target);[].forEach.call(document.querySelectorAll("tr.drag"),function(x){if(x!==r)x.classList.remove("drag")});if(r){e.preventDefault();r.classList.add("drag")}});
 document.addEventListener("dragleave",function(e){if(!e.relatedTarget)[].forEach.call(document.querySelectorAll("tr.drag"),function(x){x.classList.remove("drag")})});
 document.addEventListener("drop",function(e){[].forEach.call(document.querySelectorAll("tr.drag"),function(x){x.classList.remove("drag")});var tr=trOf(e.target);if(!tr)return;
- var dt=e.dataTransfer,fs=[].filter.call(dt.files||[],function(f){return /^image\//.test(f.type)});
+ var dt=e.dataTransfer,fs=[].filter.call(dt.files||[],isImg);
  if(fs.length){e.preventDefault();addImgs(tr,fs);return}
  var u=imgSrc(dt.getData("text/html"));if(!u){var l=(dt.getData("text/uri-list")||"").split("\n")[0].trim();if(/\.(jpe?g|png|webp|gif)(\?|#|$)/i.test(l))u=l}
  if(u){e.preventDefault();fromUrl(tr,u)}});
