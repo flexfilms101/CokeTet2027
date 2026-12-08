@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check lịch diễn viên · Coca-Cola Tết 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FBF4E6;--panel:#F1E6D0;--surface:#FFFBF3;--line:#E3D3B2;--goldline:#D9B56A;--ink:#3A1A12;--ink2:#4A2E25;--mut:#75552A;--gold:#8A6428;--red:#C8102E;--ok:#2E7D32;--okbg:#E3F1DF}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 10px} .brand{display:flex;align-items:center;gap:12px} .deck{font-weight:800;font-size:18px;color:var(--red);white-space:nowrap} .rule{flex:1;height:1px;background:var(--goldline);min-width:10px} .board{font-weight:800;letter-spacing:.16em;color:var(--gold);white-space:nowrap}
+h1{font-size:clamp(20px,3vw,26px);font-weight:800;margin:12px 0 4px} .lede{color:var(--ink2);max-width:86ch;margin:0}
+.lede a{color:var(--red);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px} .stat{background:var(--panel);border-radius:10px;padding:7px 14px;min-width:92px} .stat b{font-size:19px;font-weight:800;display:block;line-height:1.1} .stat span{font-size:12px;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--goldline);padding:8px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .lab{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 2px 0 6px} .lab:first-child{margin-left:0}
+.chip,.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer} .chip[aria-pressed="true"]{background:var(--ink);color:#FFF4E0;border-color:var(--ink)}
+.btn{border-color:var(--goldline)} .sp{flex:1} .sync{font-size:12px;font-weight:600;color:var(--mut)} .sync.bad{color:var(--red)}
+main{padding:14px 0 40px}
+.story{margin-top:22px;border-radius:10px;overflow:hidden;border:1px solid var(--goldline);background:#fff}
+.story>h2{margin:0;background:var(--c);color:#fff;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-top:1px solid var(--line);padding:6px 8px;vertical-align:middle;text-align:left}
+thead th{background:var(--panel);font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+th.d,td.d{width:64px;text-align:center;padding:4px} th.all,td.all{width:62px;text-align:center;padding:4px}
+col.face{width:92px} col.nm{width:210px} col.st{width:132px}
+tr.role td{background:var(--surface);padding:9px 12px}
+.rn{font-weight:800;font-size:14.5px} .ren{color:var(--mut);font-style:italic;font-size:12.5px;margin-left:6px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:1px;background:var(--panel);color:var(--gold)} .tag.main{background:var(--red);color:#fff} .tag.sup{background:var(--ink);color:#FFF4E0}
+.meta{color:var(--ink2);font-size:12.5px;margin-top:2px}
+.face img{width:76px;height:76px;object-fit:cover;border-radius:8px;display:block;background:var(--panel);cursor:zoom-in}
+.face .noimg{width:76px;height:76px;border-radius:8px;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--gold)}
+.name{font-weight:800;font-size:15px;line-height:1.2} .opt{font-size:11.5px;color:var(--mut);font-weight:600}
+.ln{width:100%;border:1px solid transparent;border-radius:6px;background:transparent;font:inherit;font-size:12.5px;color:var(--ink2);padding:4px 6px;margin-top:4px;resize:vertical;min-height:28px}
+.ln:hover{border-color:var(--line)} .ln:focus{outline:none;border-color:var(--goldline);background:var(--surface)}
+.tick{width:44px;height:44px;border-radius:9px;border:2px solid var(--line);background:#fff;display:inline-grid;place-items:center;font-size:22px;font-weight:800;color:transparent;cursor:pointer;transition:background .12s,border-color .12s}
+.tick:hover{border-color:var(--goldline)} .tick[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.tick:focus-visible,.chip:focus-visible,.btn:focus-visible,.allb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.allb{border:1px solid var(--goldline);background:var(--surface);border-radius:7px;font:inherit;font-size:12px;font-weight:700;padding:6px 6px;cursor:pointer;color:var(--ink)} .allb[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+tr.full td{background:var(--okbg)} tr.loai td{opacity:.5}
+select{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--surface);width:100%;color:var(--ink)}
+.empty td{color:var(--mut);font-style:italic;font-size:12.5px}
+footer{color:var(--mut);font-size:12px;padding:0 0 30px}
+.lb{position:fixed;inset:0;background:rgba(20,10,6,.8);display:grid;place-items:center;z-index:9;cursor:zoom-out} .lb[hidden]{display:none} .lb img{max-width:92vw;max-height:92vh;border-radius:8px}
+dialog{border:1px solid var(--goldline);border-radius:12px;background:var(--surface);color:var(--ink);padding:22px;max-width:360px;width:92vw}
+dialog h2{margin:0 0 12px;font-size:18px} dialog label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 0} dialog input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.err{color:var(--red);font-size:12.5px;min-height:1em} .go{margin-top:6px;width:100%;padding:9px;border:0;border-radius:8px;background:var(--red);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+@media (max-width:760px){th.d,td.d{width:46px} .tick{width:36px;height:36px;font-size:18px} col.face{width:70px} .face img,.face .noimg{width:58px;height:58px} col.nm{width:150px} col.st,th.stc,td.stc{display:none} th.all,td.all{width:52px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><span class="deck">Coca-Cola Tết 2027</span><span class="rule"></span><span class="board">CHECK LỊCH DIỄN VIÊN</span></div>
+<h1>Lịch diễn viên Main + Support · 13, 14, 16, 17, 18/12</h1>
+<p class="lede">Bấm ô ngày để tick rảnh, bấm lại để bỏ tick. Dữ liệu dùng chung với <a href="talent.html">bảng talent</a>: thêm người, link, rate thì điền ở bảng talent.</p>
+<div class="stats" id="stats"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<span class="lab">Gia đình</span><span id="fs"></span>
+<span class="lab">Xem</span><button class="chip" data-f="full" aria-pressed="false">Rảnh đủ 5 ngày</button><button class="chip" data-f="hide" aria-pressed="false">Ẩn người bị loại</button>
+<span class="sp"></span><span class="sync" id="sync" role="status"></span>
+<button class="btn" id="bwho" title="Đổi tên người điền">Đổi tên</button>
+</div></div>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">Bảng tự lưu và tự cập nhật khi người khác tick. Ô xanh = rảnh ngày đó. Dòng xanh nhạt = rảnh đủ 5 ngày.</div></footer>
+<div class="lb" id="lb" hidden><img alt=""></div>
+<dialog id="who"><form method="dialog" id="wf"><h2>Vào bảng check lịch</h2>
+<label>Tên của bạn<input id="wn" autocomplete="name" required maxlength="40"></label>
+<label>Mã truy cập của đoàn<input id="wc" autocomplete="off" required maxlength="40"></label>
+<p class="err" id="we"></p><button class="go">Vào bảng</button></form></dialog>
+<script>
+(function(){
+"use strict";
+var API="https://script.google.com/macros/s/AKfycbzx4rZofBe3z5UpoYJqoq1JnOCbMr2QmreqnGIISQ8dPBi_EUMYRMKQrHZd_eiPx6cq1A/exec";
+/* Giữ đúng thứ tự vai như talent.html: id vai = gia đình + vị trí */
+var STORIES=[
+["couple","Couple","#C8102E",[
+ ["Người chồng","Husband","Main","Nam · 30–35","Sài Gòn"],
+ ["Người vợ","Wife","Support","Nữ · 25–35","Sài Gòn"]]],
+["madame","Madame's Table","#3C78D8",[
+ ["Madame","Madame","Main","Nữ · 50–60","Sài Gòn"],
+ ["Con gái Madame","Madame's daughter","Support","Nữ · 25–30","Sài Gòn"]]],
+["hanoi","Hanoi Alley","#F29100",[
+ ["Duy","Duy","Main","Nam · 18–20","Bắc (Hà Nội)"],
+ ["Bố hoặc mẹ của Duy","Duy's father or mother","Support","Nam/Nữ · 50–55","Bắc (Hà Nội)"],
+ ["Hàng xóm kéo ghế","Neighbour with stool","Extra chọn mặt","45–65","Bắc"],
+ ["Khách nước ngoài","Foreign guest","Support","Nam · 25–40","Không yêu cầu"],
+ ["Bố hoặc mẹ của Duy (2)","Duy's father or mother","Support","Nam/Nữ · 50–55","Không yêu cầu"],
+ ["Em gái của Duy","Duy's sister","Extra chọn mặt","Nữ · 15–17","Không yêu cầu"],
+ ["Hàng xóm ngồi ăn","Neighbours at the table","Extra","Đa dạng","Không yêu cầu"]]],
+["mekong","Mekong River","#674EA7",[
+ ["Hoàng","Hoàng","Main","Nam · 30–40","Miền Tây"],
+ ["Bà hàng xóm","Elderly neighbour","Support","Nữ · 55–70","Miền Tây"],
+ ["Hàng xóm miền Tây","Mekong neighbours","Extra","Nữ/Nam","Không yêu cầu"]]],
+["anh","Anh's Dorm","#E6149C",[
+ ["Anh (sinh viên)","Anh (student)","Main","Nữ · 19–22","Bắc hoặc Trung"],
+ ["Bạn của Anh","Anh's friend","Support","Nữ · 19–25","Đa vùng"],
+ ["Nhóm bạn sinh viên của Anh","Anh's friends","Extra chọn mặt","19–25","Đa vùng"]]],
+["grab","Grab Driver","#38761D",[
+ ["Anh tài xế","Driver","Main","Nam · 30–35","Đa vùng"],
+ ["Em gái của tài xế","Grab driver's sister","Extra chọn mặt","Nữ · 25–30","Đa vùng"],
+ ["Mẹ của tài xế","Grab driver's mother","Extra chọn mặt","Nữ · 55–65","Đa vùng"]]]
+];
+var ROLES=[],BY={};
+STORIES.forEach(function(s){s[3].forEach(function(r,i){var o={id:s[0]+"-"+i,s:s[0],sn:s[1],c:s[2],vn:r[0],en:r[1],ty:r[2],k:r[2]==="Main"?"main":r[2]==="Support"?"sup":"ext",ga:r[3],acc:r[4]};BY[o.id]=o;if(o.k!=="ext")ROLES.push(o)})});
+var DAYS=["13/12","14/12","16/12","17/12","18/12"],ST=["Option","Đã hỏi lịch","Gửi agency","Chốt","Loại"];
+var R={},IM={},dirty={},timers={},tried={},who=null,db=null,F={story:"",full:false,hide:false};
+
+function $(i){return document.getElementById(i)}
+function h(tag,a,kids){var e=document.createElement(tag),k,v;for(k in a||{}){v=a[k];if(v==null||v===false)continue;if(k==="text")e.textContent=v;else if(k==="cls")e.className=v;else e.setAttribute(k,v===true?"":v)}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function status(m,bad){var s=$("sync");s.textContent=m;s.classList.toggle("bad",!!bad)}
+function daysOf(v){v=String(v||"");if(/c[aả] *5|all/i.test(v))return DAYS.slice();var n=v.split(/[^0-9]+/);return DAYS.filter(function(d){return n.indexOf(d.slice(0,2))>=0})}
+function daysTxt(a){return a.length===DAYS.length?"Rảnh cả 5 ngày (13, 14, 16, 17, 18/12)":a.length?"Rảnh "+a.join(", "):""}
+function px(v){try{var o=JSON.parse(v||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function conv(a){return {r:a[0],o:+a[1]||1,name:a[2],fb:a[3],lich:a[4],rate:a[5],st:ST.indexOf(a[6])>=0?a[6]:"Option",note:a[7],imgs:a[8]?String(a[8]).split(","):[],t:+a[9]||0,x:px(a[10])}}
+function has(x){return !!(x.name||x.imgs.length)}
+
+/* bộ nhớ ảnh dùng chung với talent.html */
+function openDb(){return new Promise(function(res){try{var r=indexedDB.open("coketet-talent2",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function get(k){return new Promise(function(res){if(!db)return res(null);try{var q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}}catch(e){res(null)}})}
+function put(k,v){if(!db)return;try{db.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}}
+
+function api(o){o.code=who.code;o.by=who.name;return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function pending(){return Object.keys(dirty).length}
+function touch(id){dirty[id]=(dirty[id]||0)+1;status("Đang lưu…");clearTimeout(timers[id]);timers[id]=setTimeout(function(){send(id)},600)}
+function send(id){var x=R[id],v=dirty[id],r=BY[x.r];
+ api({a:"tSet",id:id,rid:x.r,fam:r.sn,vai:r.vn,o:x.o,name:x.name,fb:x.fb,lich:x.lich,rate:x.rate,st:x.st,note:x.note,imgs:x.imgs,x:x.x||{}}).then(function(res){
+  if(!res||!res.ok)throw new Error(res&&res.err);x.t=res.t;if(dirty[id]===v)delete dirty[id];if(!pending())status("Đã lưu")})
+ .catch(function(e){if(String(e.message)==="code")return ask("Mã truy cập không đúng");status("Chưa lưu được, đang thử lại",true);clearTimeout(timers[id]);timers[id]=setTimeout(function(){send(id)},5000)})}
+function sync(){if(!who)return Promise.resolve();
+ return api({a:"tList"}).then(function(res){if(!res||!res.ok){if(res&&res.err==="code")ask("Mã truy cập không đúng");return}
+  var ch=false,id,n;
+  for(id in res.rows){if(dirty[id]||!BY[res.rows[id][0]])continue;n=conv(res.rows[id]);if(R[id]&&n.t<R[id].t)continue;if(JSON.stringify(n)!==JSON.stringify(R[id])){R[id]=n;ch=true}}
+  for(id in R)if(!res.rows[id]&&!dirty[id]){delete R[id];ch=true}
+  if(ch||!$("app").firstChild)render();if(!pending())status("Đã đồng bộ");loadImgs()}).catch(function(){status("Mất kết nối",true)})}
+function loadImgs(){var need=[],id;for(id in R)if(R[id].imgs[0]&&!IM[R[id].imgs[0]]&&!tried[R[id].imgs[0]]){tried[R[id].imgs[0]]=1;need.push(R[id].imgs[0])}if(!need.length)return;
+ Promise.all(need.map(function(k){return get("img:"+k).then(function(v){if(v){IM[k]=v;show(k)}return v?null:k})})).then(function(l){var miss=l.filter(Boolean);
+  (function next(){var part=miss.splice(0,3);if(!part.length)return;api({a:"tGetImgs",ks:part}).then(function(res){for(var k in (res&&res.im)||{}){IM[k]=res.im[k];put("img:"+k,res.im[k]);show(k)}next()}).catch(function(){part.forEach(function(k){delete tried[k]})})})()})}
+function show(k){[].forEach.call(document.querySelectorAll('img[data-m="'+k+'"]'),function(i){i.src=IM[k]})}
+
+function people(rid){var a=[];for(var id in R)if(R[id].r===rid&&has(R[id]))a.push(id);a.sort(function(x,y){return (R[x].o-R[y].o)||(R[x].name<R[y].name?-1:1)});return a}
+function initials(n){n=String(n||"").trim().split(/\s+/);return (n.length>1?n[n.length-2][0]+n[n.length-1][0]:(n[0]||"?").slice(0,2)).toUpperCase()}
+function row(id){var x=R[id],on=daysOf(x.lich),full=on.length===DAYS.length,k=x.imgs[0];
+ var ln=h("textarea",{cls:"ln","data-k":"c_lnote",rows:"1",placeholder:"Ghi chú lịch","aria-label":"Ghi chú lịch của "+(x.name||"talent")});ln.value=(x.x||{}).c_lnote||"";
+ var sel=h("select",{"data-k":"st","aria-label":"Status của "+(x.name||"talent")},ST.map(function(s){return h("option",{value:s,text:s,selected:s===x.st})}));
+ return h("tr",{cls:(full?"full":"")+(x.st==="Loại"?" loai":""),"data-i":id},[
+  h("td",{cls:"face"},[k?h("img",{src:IM[k]||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==","data-m":k,alt:x.name||"Ảnh talent","data-act":"zoom"}):h("div",{cls:"noimg",text:initials(x.name)})]),
+  h("td",{},[h("div",{cls:"name",text:x.name||"(chưa có tên)"}),h("div",{cls:"opt",text:"Opt "+x.o}),ln])]
+ .concat(DAYS.map(function(d){var p=on.indexOf(d)>=0;return h("td",{cls:"d"},[h("button",{cls:"tick","data-day":d,"aria-pressed":String(p),"aria-label":(x.name||"Talent")+" rảnh "+d,title:(p?"Bỏ tick ":"Tick rảnh ")+d,text:"✓"})])}),
+  [h("td",{cls:"all"},[h("button",{cls:"allb","data-day":"all","aria-pressed":String(full),title:"Tick hoặc bỏ cả 5 ngày",text:"Cả 5"})]),h("td",{cls:"stc"},[sel])]))}
+function render(){var app=$("app"),a=document.activeElement,keep=a&&a.dataset&&a.dataset.k&&a.closest("tr")?{i:a.closest("tr").dataset.i,k:a.dataset.k,s:a.selectionStart,e:a.selectionEnd}:null;app.textContent="";
+ STORIES.forEach(function(s){if(F.story&&F.story!==s[0])return;var rs=ROLES.filter(function(r){return r.s===s[0]});if(!rs.length)return;
+  var tb=h("tbody");
+  rs.forEach(function(r){var ids=people(r.id).filter(function(id){var x=R[id];if(F.hide&&x.st==="Loại")return false;if(F.full&&daysOf(x.lich).length!==DAYS.length)return false;return true});
+   tb.appendChild(h("tr",{cls:"role"},[h("td",{colspan:"9"},[h("span",{cls:"rn",text:r.vn}),h("span",{cls:"ren",text:r.en}),h("span",{cls:"tag "+r.k,text:r.ty}),h("div",{cls:"meta",text:r.ga+" · Giọng "+r.acc})])]));
+   if(!ids.length)tb.appendChild(h("tr",{cls:"empty"},[h("td",{colspan:"9",text:F.full||F.hide?"Không có ai khớp bộ lọc":"Chưa có ai trong shortlist"})]));
+   ids.forEach(function(id){tb.appendChild(row(id))})});
+  var head=h("thead",{},[h("tr",{},[h("th",{text:"Ảnh"}),h("th",{text:"Tên"})].concat(DAYS.map(function(d){return h("th",{cls:"d",text:d})}),[h("th",{cls:"all",text:"Tất cả"}),h("th",{cls:"stc",text:"Status"})]))]);
+  var cg=h("colgroup",{},[h("col",{cls:"face"}),h("col",{cls:"nm"})].concat(DAYS.map(function(){return h("col")}),[h("col"),h("col",{cls:"st"})]));
+  app.appendChild(h("section",{cls:"story",style:"--c:"+s[2]},[h("h2",{text:s[1]}),h("table",{},[cg,head,tb])]))});
+ if(keep){var el=app.querySelector('tr[data-i="'+keep.i+'"] [data-k="'+keep.k+'"]');if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+ stats();loadImgs()}
+function stats(){var n=0,full=0,c=DAYS.map(function(){return 0});ROLES.forEach(function(r){people(r.id).forEach(function(id){var x=R[id];if(x.st==="Loại")return;n++;var on=daysOf(x.lich);if(on.length===DAYS.length)full++;DAYS.forEach(function(d,i){if(on.indexOf(d)>=0)c[i]++})})});
+ var el=$("stats");el.textContent="";
+ [[n,"diễn viên"],[full,"rảnh đủ 5 ngày"]].concat(DAYS.map(function(d,i){return [c[i],"rảnh "+d]})).forEach(function(p){el.appendChild(h("div",{cls:"stat"},[h("b",{text:String(p[0])}),h("span",{text:p[1]})]))})}
+function chips(){var fs=$("fs");fs.textContent="";[["","Tất cả"]].concat(STORIES.map(function(s){return [s[0],s[1]]})).forEach(function(p){fs.appendChild(h("button",{cls:"chip","data-story":p[0],"aria-pressed":String(F.story===p[0]),text:p[1]}));fs.appendChild(document.createTextNode(" "))})}
+
+document.addEventListener("click",function(e){var t=e.target;
+ var dy=t.closest("[data-day]");if(dy){var tr=dy.closest("tr"),id=tr.dataset.i,x=R[id];if(!x)return;var sel=daysOf(x.lich),d=dy.dataset.day;
+  if(d==="all")sel=sel.length===DAYS.length?[]:DAYS.slice();else sel=sel.indexOf(d)>=0?sel.filter(function(z){return z!==d}):DAYS.filter(function(z){return z===d||sel.indexOf(z)>=0});
+  x.lich=daysTxt(sel);touch(id);var full=sel.length===DAYS.length;
+  [].forEach.call(tr.querySelectorAll("[data-day]"),function(b){var p=b.dataset.day==="all"?full:sel.indexOf(b.dataset.day)>=0;b.setAttribute("aria-pressed",String(p));if(b.dataset.day!=="all")b.title=(p?"Bỏ tick ":"Tick rảnh ")+b.dataset.day});
+  tr.classList.toggle("full",full);stats();return}
+ var sc=t.closest("[data-story]");if(sc){F.story=sc.dataset.story;chips();render();return}
+ var fc=t.closest("[data-f]");if(fc){var k=fc.dataset.f;F[k]=!F[k];fc.setAttribute("aria-pressed",String(F[k]));render();return}
+ var z=t.closest('[data-act="zoom"]');if(z&&IM[z.dataset.m]){var lb=$("lb");lb.querySelector("img").src=IM[z.dataset.m];lb.querySelector("img").alt=z.alt;lb.hidden=false;return}
+ if(t.closest("#lb")){$("lb").hidden=true;return}
+ if(t.id==="bwho")ask("")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("lb").hidden=true});
+document.addEventListener("input",function(e){var el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;var tr=el.closest("tr"),x=tr&&R[tr.dataset.i];if(!x)return;
+ if(k==="st"){x.st=el.value;tr.classList.toggle("loai",x.st==="Loại");stats()}else{x.x=x.x||{};x.x[k]=el.value}touch(tr.dataset.i)});
+document.addEventListener("change",function(e){if(e.target.dataset&&e.target.dataset.k==="st")e.target.dispatchEvent(new Event("input",{bubbles:true}))});
+function ask(msg){$("we").textContent=msg||"";$("wn").value=(who&&who.name)||"";$("wc").value="";if(!$("who").open)$("who").showModal()}
+$("wf").addEventListener("submit",function(){who={name:$("wn").value.trim(),code:$("wc").value.trim()};try{localStorage.setItem("coketet-talent-who",JSON.stringify(who))}catch(e){}$("we").textContent="";status("Đang tải…");sync()});
+
+chips();
+openDb().then(function(d){db=d;
+ try{who=JSON.parse(localStorage.getItem("coketet-talent-who")||"null")}catch(e){}
+ if(who&&who.name&&who.code){status("Đang tải…");sync()}else{who=null;ask("")}
+ setInterval(function(){if(!document.hidden&&!pending())sync()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()})});
+})();
+</script>
+</body>
+</html>
