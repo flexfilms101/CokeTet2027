@@ -30,8 +30,8 @@ th.f,td.f{background:color-mix(in srgb,var(--fit) 45%,transparent)} th.s,td.s{ba
 .g0{border-left:2px solid var(--goldline)}
 col.face{width:132px} col.nm{width:250px} col.d{width:62px} col.all{width:64px} col.st{width:136px}
 tbody.role td{background:var(--surface);padding:9px 12px;border-top:2px solid var(--goldline)}
-tbody.p tr.main td{border-top:1px solid var(--line)}
-tbody.p tr.notes td{padding:0 10px 12px 8px} td.face{border-top:1px solid var(--line);padding:10px 8px 10px 12px} td.nmc{vertical-align:top;padding-top:10px}
+tbody.p tr.main td{border-top:2px solid var(--line);padding-top:12px;padding-bottom:12px}
+tbody.p tr.notes td{padding:14px 14px 18px 8px;border-top:1px dashed var(--line)} td.face{border-top:2px solid var(--line);padding:12px 8px 12px 12px} td.nmc{vertical-align:top}
 .rn{font-weight:800;font-size:14.5px} .ren{color:var(--mut);font-style:italic;font-size:12.5px;margin-left:6px}
 .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:1px;background:var(--panel);color:var(--gold)} .tag.main{background:var(--red);color:#fff} .tag.sup{background:var(--ink);color:#FFF4E0}
 .meta{color:var(--ink2);font-size:12.5px;margin-top:2px}
@@ -52,13 +52,15 @@ td.face.drop{outline:2px dashed var(--red);outline-offset:-4px}
 .allb{border:1px solid var(--goldline);background:var(--surface);border-radius:7px;font:inherit;font-size:12px;font-weight:700;padding:6px 6px;cursor:pointer;color:var(--ink);white-space:nowrap} .allb[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
 tbody.full tr td{background:var(--okbg)} tbody.loai tr td{opacity:.5}
 select{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--surface);width:100%;color:var(--ink)}
-.nt{display:grid;grid-template-columns:minmax(220px,1fr) minmax(380px,1.7fr);gap:10px}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.nt{display:grid;grid-template-columns:minmax(220px,1fr) minmax(400px,1.8fr);gap:16px;align-items:stretch}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;display:flex;flex-direction:column}
 .bh{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
-.box textarea{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;color:var(--ink);padding:5px 7px;resize:vertical;min-height:58px;line-height:1.4}
-.sz{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px 8px} .fl.wide{grid-column:1/-1}
-.fl span{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:1px}
-.fl input{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:4px 7px}
+.box textarea{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;color:var(--ink);padding:5px 7px;resize:vertical;min-height:58px;flex:1;line-height:1.4}
+.sz{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px 14px} .fl.wide{grid-column:1/-1} .gf{margin-bottom:10px} .gf input{border-color:color-mix(in srgb,var(--fitk) 35%,var(--line))} .lt{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.fl span{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.fl input{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:6px 9px}
+::placeholder{color:#BCA98C;font-weight:400;opacity:1}
+.bh{display:flex;justify-content:space-between;align-items:center}
 .box textarea:focus,.fl input:focus{outline:none;border-color:var(--goldline);box-shadow:0 0 0 2px color-mix(in srgb,var(--goldline) 35%,transparent)}
 .empty td{color:var(--mut);font-style:italic;font-size:12.5px;border-top:1px solid var(--line)}
 footer{color:var(--mut);font-size:12px;padding:0 0 30px}
@@ -81,6 +83,7 @@ dialog h2{margin:0 0 12px;font-size:18px} dialog label{display:block;font-size:1
 <span class="lab">Gia đình</span><span id="fs"></span>
 <span class="lab">Xem</span><button class="chip" data-f="fit" aria-pressed="false">Đủ lịch fitting</button><button class="chip" data-f="shoot" aria-pressed="false">Đủ lịch shooting</button><button class="chip" data-f="hide" aria-pressed="false">Ẩn người bị loại</button>
 <span class="sp"></span><span class="sync" id="sync" role="status"></span>
+<button class="btn" id="bcopy" title="Copy số đo, size của các talent đang hiện để gửi stylist">Copy số đo cho stylist</button>
 <button class="btn" id="bwho" title="Đổi tên người điền">Đổi tên</button>
 </div></div>
 <main><div class="wrap" id="app"></div></main>
@@ -218,9 +221,9 @@ function person(id){var x=R[id],X=x.x||{},on=daysOf(x.lich),nm=x.name||"talent",
  cells.push(h("td",{cls:"g0"},[h("select",{"data-k":"st","aria-label":"Status của "+nm},ST.map(function(s){return h("option",{value:s,text:s,selected:s===x.st})}))]));
  var ln=h("textarea",{"data-k":"c_lnote",rows:"2",placeholder:"Giờ rảnh, ngày bận, lịch khác…","aria-label":"Ghi chú lịch của "+nm});ln.value=X.c_lnote||"";
  var notes=h("td",{colspan:String(NCOL-1)},[h("div",{cls:"nt"},[
-  h("div",{cls:"box"},[h("div",{cls:"bh",text:"Ghi chú lịch"}),ln]),
+  h("div",{cls:"box"},[h("div",{cls:"bh",text:"Lịch"}),h("div",{cls:"gf"},[fld("c_gfit","Giờ fitting OK",X.c_gfit,"VD: 13/12 · 14:00",nm)]),h("span",{cls:"lt",text:"Ghi chú lịch"}),ln]),
   h("div",{cls:"box"},[h("div",{cls:"bh",text:"Phục trang"}),h("div",{cls:"sz"},[
-   fld("c_sodo","Số đo",X.c_sodo,"86 – 62 – 90",nm),fld("c_ao","Size áo",X.c_ao,"S / M / L",nm),fld("c_quan","Size quần",X.c_quan,"28 / M",nm),fld("c_giay","Size giày",X.c_giay,"39",nm),
+   fld("c_sodo","Số đo",X.c_sodo,"VD: 86-62-90",nm),fld("c_ao","Size áo",X.c_ao,"VD: M",nm),fld("c_quan","Size quần",X.c_quan,"VD: 29",nm),fld("c_giay","Size giày",X.c_giay,"VD: 40",nm),
    fld("c_do","Note đồ",X.c_do,"Đồ mang theo, lưu ý fitting…",nm,"wide")])])])]);
  return h("tbody",{cls:"p"+(on.length===DAYS.length?" full":"")+(x.st==="Loại"?" loai":""),"data-i":id},[h("tr",{cls:"main"},cells),h("tr",{cls:"notes"},[notes])])}
 function head(){var r1=[h("th",{rowspan:"2",text:"Ảnh"}),h("th",{rowspan:"2",text:"Tên"})],r2=[];
@@ -266,7 +269,20 @@ document.addEventListener("click",function(e){var t=e.target,box=t.closest("[dat
  var sc=t.closest("[data-story]");if(sc){F.story=sc.dataset.story;chips();render();return}
  var fc=t.closest("[data-f]");if(fc){var k=fc.dataset.f;F[k]=!F[k];fc.setAttribute("aria-pressed",String(F[k]));render();return}
  if(t.closest("#lb")){$("lb").hidden=true;return}
+ if(t.id==="bcopy"){copySizes();return}
  if(t.id==="bwho")ask("")});
+function copySizes(){var out=[],n=0,cur="";
+ ROLES.forEach(function(r){if(F.story&&F.story!==r.s)return;people(r.id).forEach(function(id){var x=R[id],X=x.x||{};if(x.st==="Loại"||!x.name)return;
+  if(cur!==r.sn){out.push("","— "+r.sn.toUpperCase()+" —");cur=r.sn}n++;
+  var v=function(z){return String(z||"").trim()||"—"},fit=daysOf(x.lich).filter(function(d){return GROUPS[0].d.indexOf(d)>=0});
+  out.push(n+". "+x.name+" · "+r.vn+" (Opt "+x.o+")","   Số đo: "+v(X.c_sodo)+" | Áo: "+v(X.c_ao)+" | Quần: "+v(X.c_quan)+" | Giày: "+v(X.c_giay));
+  if(String(X.c_do||"").trim())out.push("   Note đồ: "+X.c_do.trim());
+  out.push(String(X.c_gfit||"").trim()?"   Giờ fitting OK: "+X.c_gfit.trim():"   Rảnh fitting: "+(fit.length?fit.join(", "):"chưa có"))})});
+ if(!n)return toast("Chưa có talent nào để copy");
+ var txt="COCA-COLA TẾT 2027 · SỐ ĐO TALENT ("+n+" người)"+out.join(String.fromCharCode(10));
+ var fb=function(){var a=h("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(fb);else fb();
+ toast("Đã copy số đo của "+n+" talent, dán vào Zalo/Messenger gửi stylist")}
 $("file").addEventListener("change",function(){if(pick&&this.files.length)upload(pick.id,this.files,pick.mode);pick=null});
 document.addEventListener("dragover",function(e){var c=e.target.closest&&e.target.closest("[data-drop]");if(!c)return;e.preventDefault();c.classList.add("drop")});
 document.addEventListener("dragleave",function(e){var c=e.target.closest&&e.target.closest("[data-drop]");if(c)c.classList.remove("drop")});
