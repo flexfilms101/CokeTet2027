@@ -76,7 +76,7 @@ dialog h2{margin:0 0 12px;font-size:18px} dialog label{display:block;font-size:1
 <header><div class="wrap">
 <div class="brand"><span class="deck">Coca-Cola Tết 2027</span><span class="rule"></span><span class="board">CHECK LỊCH DIỄN VIÊN</span></div>
 <h1>Lịch diễn viên Main + Support</h1>
-<p class="lede"><b class="f">Lịch fitting:</b> 13/12, 14/12 · <b class="s">Lịch shooting:</b> 16/12, 17/12, 18/12. Bấm ô ngày để tick rảnh, bấm lại để bỏ tick. Bấm “+ Ảnh” để chèn thêm ảnh, “Thay ảnh” để đổi ảnh chính (hoặc kéo thả ảnh vào ô ảnh). Bấm “+ Thêm talent” ở mỗi vai để thêm người, “Xóa talent” để bỏ. Dữ liệu dùng chung với <a href="talent.html">bảng talent</a>.</p>
+<p class="lede"><b class="f">Lịch fitting:</b> 13/12, 14/12 · <b class="s">Lịch shooting:</b> 16/12, 17/12, 18/12. Bấm ô ngày để tick rảnh, bấm lại để bỏ tick. Bấm “+ Ảnh” để chèn thêm ảnh, “Thay ảnh” để đổi ảnh chính (hoặc kéo thả ảnh vào ô ảnh). Bấm “+ Thêm talent” ở mỗi vai để thêm người, “Xóa talent” để bỏ. Trang chỉ hiện người trong shortlist. Dữ liệu dùng chung với <a href="talent.html">bảng talent</a>.</p>
 <div class="stats" id="stats"></div>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -204,7 +204,7 @@ function upload(id,files,mode){var x=R[id];if(!x)return;var all=[].slice.call(fi
    if(mode==="rep"&&x.imgs.length)x.imgs[0]=ks[0];else x.imgs=x.imgs.concat(ks);
    render();send(id);toast(mode==="rep"?"Đã thay ảnh chính":"Đã chèn "+ks.length+" ảnh")})})}
 
-function people(rid){var a=[];for(var id in R)if(R[id].r===rid&&(has(R[id])||fresh[id]))a.push(id);a.sort(function(x,y){return (R[x].o-R[y].o)||(R[x].name<R[y].name?-1:1)});return a}
+function people(rid){var a=[];for(var id in R)if(R[id].r===rid&&(R[id].x||{}).c_sl==="1"&&(has(R[id])||fresh[id]))a.push(id);a.sort(function(x,y){return (R[x].o-R[y].o)||(R[x].name<R[y].name?-1:1)});return a}
 function initials(n){n=String(n||"").trim().split(/\s+/);return (n.length>1?n[n.length-2][0]+n[n.length-1][0]:(n[0]||"?").slice(0,2)).toUpperCase()}
 var BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 function fld(k,label,val,ph,nm,cls){var i=h("input",{"data-k":k,placeholder:ph||"","aria-label":label+" của "+nm,maxlength:"120"});i.value=val||"";return h("label",{cls:"fl "+(cls||"")},[h("span",{text:label}),i])}
@@ -257,7 +257,7 @@ document.addEventListener("click",function(e){var t=e.target,box=t.closest("[dat
  var gb=t.closest("[data-grp]");if(gb&&x){var g=GROUPS.filter(function(z){return z.k===gb.dataset.grp})[0],cur=daysOf(x.lich),on=hasAll(cur,g);
   cur=DAYS.filter(function(z){return g.d.indexOf(z)>=0?!on:cur.indexOf(z)>=0});x.lich=daysTxt(cur);touch(id);paint(box,cur);return}
  var ad=t.closest("[data-add]");if(ad){var rid=ad.dataset.add,mo=0,nid=uid();for(var q in R)if(R[q].r===rid)mo=Math.max(mo,R[q].o);
-  R[nid]={r:rid,o:mo+1,name:"",fb:"",lich:"",rate:"",st:"Option",note:"",imgs:[],t:0,x:{}};fresh[nid]=Date.now();F.fit=F.shoot=F.hide=false;[].forEach.call(document.querySelectorAll("[data-f]"),function(b){b.setAttribute("aria-pressed","false")});
+  R[nid]={r:rid,o:mo+1,name:"",fb:"",lich:"",rate:"",st:"Option",note:"",imgs:[],t:0,x:{c_sl:"1"}};fresh[nid]=Date.now();F.fit=F.shoot=F.hide=false;[].forEach.call(document.querySelectorAll("[data-f]"),function(b){b.setAttribute("aria-pressed","false")});
   render();touch(nid);var ni=document.querySelector('[data-i="'+nid+'"] input[data-k="name"]');if(ni){ni.focus();ni.scrollIntoView({block:"center"})}return}
  var act=t.closest("[data-act]");
  if(act&&x&&act.dataset.act==="del"){if(!confirm("Xóa "+(x.name||"talent này")+" khỏi shortlist? Xóa luôn ở bảng talent."))return;delete R[id];delete dirty[id];clearTimeout(timers[id]);gone[id]=1;render();
