@@ -69,7 +69,28 @@ footer{color:var(--mut);font-size:12px;padding:0 0 30px}
 dialog{border:1px solid var(--goldline);border-radius:12px;background:var(--surface);color:var(--ink);padding:22px;max-width:360px;width:92vw}
 dialog h2{margin:0 0 12px;font-size:18px} dialog label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 0} dialog input{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}
 .err{color:var(--red);font-size:12.5px;min-height:1em} .go{margin-top:6px;width:100%;padding:9px;border:0;border-radius:8px;background:var(--red);color:#fff;font:inherit;font-weight:800;cursor:pointer}
-@media (max-width:760px){.nt{grid-template-columns:1fr}}
+td.gl,.dl{display:none}
+@media (max-width:760px){
+.wrap{padding:0 12px} header{padding:14px 0 6px} .board{display:none} h1{font-size:20px} .lede{font-size:13px}
+.stats{gap:6px} .stat{min-width:0;flex:1 1 30%;padding:6px 10px} .stat b{font-size:17px} .stat span{font-size:11px}
+.bar{position:static} #fs{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px} #fs .chip{flex:none} .lab{display:none} .sp{display:none} .btn,.chip{padding:7px 11px;font-size:13px}
+.story{overflow:visible} table,tbody,tr,td{display:block;width:auto} table{min-width:0} thead,colgroup{display:none}
+tbody.role td{padding:10px 12px} .addp{float:none;display:block;margin-top:8px;width:100%;padding:8px}
+tbody.p{border-top:3px solid var(--goldline)} tbody.p td,tbody.full tr td{background:transparent!important;border:0!important;padding:0!important} tbody.full{background:var(--okbg)}
+tbody.p tr.main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;padding:12px}
+tbody.p tr.main>td:nth-child(1){grid-column:1/3;grid-row:1/3}
+tbody.p tr.main>td:nth-child(2){grid-column:3/6;grid-row:1}
+tbody.p tr.main>td:nth-child(12){grid-column:3/6;grid-row:2;align-self:end}
+tbody.p tr.main>td:nth-child(3){grid-column:1;grid-row:3} tbody.p tr.main>td:nth-child(4){grid-column:2;grid-row:3} tbody.p tr.main>td:nth-child(5){grid-column:3;grid-row:3} tbody.p tr.main>td:nth-child(6){grid-column:5;grid-row:3}
+tbody.p tr.main>td:nth-child(7){grid-column:1;grid-row:4} tbody.p tr.main>td:nth-child(8){grid-column:2;grid-row:4} tbody.p tr.main>td:nth-child(9){grid-column:3;grid-row:4} tbody.p tr.main>td:nth-child(10){grid-column:4;grid-row:4} tbody.p tr.main>td:nth-child(11){grid-column:5;grid-row:4}
+td.gl{display:flex!important;align-items:center;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:0 6px!important;min-height:58px} tbody.p td.gl.f{background:var(--fit)!important;color:var(--fitk)} tbody.p td.gl.s{background:var(--sho)!important;color:var(--shok)}
+td.d,td.all{display:flex!important;flex-direction:column;align-items:center;justify-content:center} .dl{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:2px}
+.tick{width:44px;height:44px} .allb{width:100%;padding:10px 2px}
+.ph,.ph img.big,.ph .noimg{width:100%;height:auto;aspect-ratio:1} .ibtn{flex-wrap:wrap} .ibtn button{flex:1;padding:6px 4px} .thumbs{max-width:none}
+.name{font-size:16px}
+tbody.p tr.notes{display:block;padding:0 12px 14px} .nt{grid-template-columns:1fr;gap:10px} .sz{grid-template-columns:1fr 1fr} .sz .fl:first-child{grid-column:1/-1}
+input,textarea,select{font-size:16px!important}
+}
 </style>
 </head>
 <body>
@@ -217,7 +238,7 @@ function person(id){var x=R[id],X=x.x||{},on=daysOf(x.lich),nm=x.name||"talent",
   h("div",{cls:"ibtn"},[h("button",{"data-act":"add",title:"Chèn thêm ảnh",text:"+ Ảnh"}),k?h("button",{"data-act":"rep",title:"Thay ảnh chính",text:"Thay"}):null,k?h("button",{"data-act":"rmimg",title:"Xóa ảnh chính",text:"Xóa"}):null])]);
  var gn=h("textarea",{cls:"gn","data-k":"note",rows:"2",placeholder:"Ghi chú chung…","aria-label":"Ghi chú chung của "+nm});gn.value=x.note||"";
  var cells=[face,h("td",{cls:"nmc"},[nameIn(x),h("div",{cls:"opt"},[h("span",{text:"Opt "+x.o+(x.imgs.length?" · "+x.imgs.length+" ảnh":"")}),h("button",{cls:"del","data-act":"del",title:"Xóa talent này khỏi shortlist",text:"Xóa talent"})]),gn])];
- GROUPS.forEach(function(g){g.d.forEach(function(d,i){var p=on.indexOf(d)>=0;cells.push(h("td",{cls:"d "+g.c+(i?"":" g0")},[h("button",{cls:"tick","data-day":d,"aria-pressed":String(p),"aria-label":nm+" rảnh "+d,title:(p?"Bỏ tick ":"Tick rảnh ")+d,text:"✓"})]))});
+ GROUPS.forEach(function(g){cells.push(h("td",{cls:"gl "+g.c,text:g.n.replace("Lịch ","")}));g.d.forEach(function(d,i){var p=on.indexOf(d)>=0;cells.push(h("td",{cls:"d "+g.c+(i?"":" g0")},[h("button",{cls:"tick","data-day":d,"aria-pressed":String(p),"aria-label":nm+" rảnh "+d,title:(p?"Bỏ tick ":"Tick rảnh ")+d,text:"✓"}),h("span",{cls:"dl",text:d})]))});
   var all=hasAll(on,g);cells.push(h("td",{cls:"all "+g.c},[h("button",{cls:"allb","data-grp":g.k,"aria-pressed":String(all),title:"Tick hoặc bỏ cả "+g.n.toLowerCase(),text:"Cả "+g.d.length})]))});
  cells.push(h("td",{cls:"g0"},[h("select",{"data-k":"st","aria-label":"Status của "+nm},ST.map(function(s){return h("option",{value:s,text:s,selected:s===x.st})}))]));
  var ln=h("textarea",{"data-k":"c_lnote",rows:"2",placeholder:"Giờ rảnh, ngày bận, lịch khác…","aria-label":"Ghi chú lịch của "+nm});ln.value=X.c_lnote||"";
