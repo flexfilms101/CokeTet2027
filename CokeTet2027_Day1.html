@@ -502,27 +502,36 @@ function head(){const L=live(),n=nowM(),r=CS[L.i],d=new Date(real());
  const k=L.i+'|'+Math.round(L.delay)+'|'+due(L).length,f=document.activeElement;
  if(k!=lastKey){const first=!lastKey;lastKey=k;if(!first&&(ui.tab=='live'||ui.tab=='per')&&!(f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName)&&f.type!='checkbox'))render(1);else if(!first&&f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName))lastKey='x'}}
 const nt=x=>Math.max(Date.now(),x?x.t+1:0);
-function mark(k){if(simOff)return;sync.dirty[k]=1;save();clearTimeout(mark.t);mark.t=setTimeout(doSync,k[0]=='n'?1500:300)}
+function mark(k){if(simOff)return;sync.dirty[k]=1;save();clearTimeout(mark.t);mark.t=setTimeout(doSync,k[0]=='n'?700:60)}
 function setD(id,v){st.d[id]={v:v?1:0,t:nt(st.d[id]),by:sync.by};mark('d:'+id)}
 // ---------- ĐỒNG BỘ TEAM ----------
 const pick=k=>{const g=k[0],i=k.slice(2);return g=='l'?{v:st.live,t:st.lt||0}:st[g][i]};
-let busy=false,again=false,pend=false;
+let busy=false,again=false,pend=false,polls=0,lastPoll=0,fails=0,hot=0;
 const typing=()=>{const f=document.activeElement;return f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName)&&f.type!='checkbox'};
 function post(b){const c=new AbortController(),to=setTimeout(()=>c.abort(),30000);return fetch(API,{method:'POST',body:JSON.stringify(b),signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(to))}
+function take(j){let n=0;if(!simOff)for(const[k,v,t,by]of j.rows){const g=k[0],i=k.slice(2);
+  if(g=='l'){if(t>(st.lt||0)){st.live=v;st.lt=t;n++}}
+  else if(st[g]&&(!st[g][i]||t>st[g][i].t||(t==st[g][i].t&&by&&!st[g][i].by))){st[g][i]={v,t,by};n++}}
+ if(j.rev>sync.rev)sync.rev=j.rev;sync.state='ok';sync.last=Date.now();fails=0;
+ if(n){hot=Date.now();save();if(typing())pend=true;else{lastKey='';render(1)}}}
+const since=full=>full?0:Math.max(0,sync.rev-20000);
+// đọc: hỏi đều, không chờ việc ghi
+async function poll(full){if(!API||!sync.code||simOff||polls>1||sync.state=='code'&&!full)return;polls++;lastPoll=Date.now();
+ try{const j=await post({a:'bdSync',bd:BDN,code:sync.code,by:sync.by,since:since(full),ch:[]});if(j.ok)take(j);else if(j.err=='code')sync.state='code';else fails++}catch(e){fails++}
+ if(fails>1&&sync.state!='code')sync.state='net';polls--;sy()}
+// ghi: gửi ngay khi có thay đổi
 async function doSync(full){
- if(!API||!sync.code||simOff)return;if(busy){again=true;return}busy=true;
- const ks=Object.keys(sync.dirty).slice(0,400),sent={},ch=[];
+ if(!API||!sync.code||simOff)return;const ks=Object.keys(sync.dirty).slice(0,400);if(!ks.length)return poll(full);
+ if(busy){again=true;return}busy=true;hot=Date.now();let ok=false;const sent={},ch=[];
  for(const k of ks){const x=pick(k);if(!x){delete sync.dirty[k];continue}sent[k]=x.t;ch.push([k,x.v===undefined?null:x.v,x.t,k=='l:live'?'Shot đang quay':k[0]=='c'?'Việc thêm':(ids[k.slice(2)]||{t:k=='n:gen'?'Ghi chú chung':k}).t])}
- try{const j=await post({a:'bdSync',bd:BDN,code:sync.code,by:sync.by,since:full?0:Math.max(0,sync.rev-20000),ch});
-  if(!j.ok){if(j.err=='code'){sync.state='code'}else sync.state='net'}
-  else{for(const k in sent){const x=pick(k);if(x&&x.t==sent[k])delete sync.dirty[k]}
-   let n=0;if(!simOff)for(const[k,v,t,by]of j.rows){const g=k[0],i=k.slice(2);
-    if(g=='l'){if(t>(st.lt||0)){st.live=v;st.lt=t;n++}}
-    else if(st[g]&&(!st[g][i]||t>st[g][i].t||(t==st[g][i].t&&by&&!st[g][i].by))){st[g][i]={v,t,by};n++}}
-   if(j.rev>sync.rev)sync.rev=j.rev;sync.state='ok';sync.last=Date.now();save();
-   if(n){if(typing())pend=true;else{lastKey='';render(1)}}}
+ try{const j=await post({a:'bdSync',bd:BDN,code:sync.code,by:sync.by,since:since(full),ch});
+  if(!j.ok)sync.state=j.err=='code'?'code':'net';
+  else{ok=true;for(const k in sent){const x=pick(k);if(x&&x.t==sent[k])delete sync.dirty[k]}take(j);save()}
  }catch(e){sync.state='net'}
- busy=false;sy();if(Object.keys(sync.dirty).length&&sync.state=='ok'||again){again=false;setTimeout(doSync,400)}}
+ busy=false;sy();const more=again||Object.keys(sync.dirty).length;again=false;if(more&&sync.state!='code')setTimeout(doSync,ok?50:4000)}
+// 2 giây một lần khi đang có người dùng, 4 giây khi yên, 8 giây khi lỗi mạng
+setInterval(()=>{if(document.hidden)return;const gap=fails>1?8000:Date.now()-hot<180000?2000:4000;if(Date.now()-lastPoll>=gap)poll()},250);
+addEventListener('pointerdown',()=>{hot=Date.now()});
 function sy(){const b=$('#sy');if(!API){b.hidden=true;return}const q=Object.keys(sync.dirty).length;b.className='sy';
  if(!sync.code||sync.state=='code'){b.className='sy off';b.textContent=sync.state=='code'?'Sai mã truy cập. Bấm để nhập lại':'Máy này chưa nối team. Bấm để tick chung'}
  else if(simOff)b.textContent='Đang xem thử, không gửi cho team';
@@ -568,5 +577,5 @@ function act(a,v,el){
  else if(a=='reset'){if(confirm('Xóa hết tick, ghi chú và việc tự thêm trên máy này?')){st={d:{},n:{},c:{},live:null,lt:0};openN.clear();save();lastKey='';render()}}}
 addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.v,b);else if(e.target.closest('#dgz'))$('#dgz').classList.toggle('in')});
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){st=JSON.parse(e.newValue);const f=document.activeElement;if(!(f&&f.tagName=='TEXTAREA'))render(1)}});
-render();sy();setInterval(head,1000);if(sync.code&&API){if(!sync.rev)allDirty();doSync(1)}setInterval(()=>{if(!document.hidden)doSync()},8000);
+render();sy();setInterval(head,1000);if(sync.code&&API){if(!sync.rev)allDirty();doSync(1)}
 </script></body></html>
