@@ -136,6 +136,7 @@ const PEOPLE=[
  {k:'mixen',n:'Mixen',r:'Food, set, product'},
  {k:'nhat',n:'Nhật',r:'Điều set, align basecamp các team, làm việc với AD, Dir, DP'},
  {k:'te',n:'Thùy Em',r:'Điều phối overall, align client, agency, product'},
+ {k:'kha',n:'Kha',r:'PM. Điều phối overall, nắm tiến độ các team'},
  {k:'vu',n:'Anh Vũ',r:'Bán shot, align client, agency'}
 ];
 const CATS={prod:['Product','mixen'],key:['Key props','mixen'],art:['Art, set','mixen'],egg:['Easter egg, đồ đặc trưng','mixen'],food:['Food','mixen'],ware:['Chén dĩa (food stylist)','mixen'],ward:['Phục trang, talent','chau'],note:['Note agency, đạo diễn','te'],tbc:['Cần chốt','te']};
@@ -335,6 +336,13 @@ T('te',1,'11:30','Align product nhà Hoàng BEFORE: thùng kín đáo, Lon Lộc
 T('te',1,'14:10','Align product nhà Hoàng AFTER: lon mix, thùng, khăn','hoang'),
 T('te',1,'16:30','Chốt món Mẹ nấu (35B) và trái cây passing','duy'),
 T('te',1,'19:00','Align Lon Tài shot 17','duy'),
+T('kha',1,'5:00','Có mặt hẻm (tự túc), nắm tiến độ các team cùng Thùy Em'),
+T('kha',1,'6:45','Các team sẵn sàng, bấm máy 07:00'),
+T('kha',1,'9:45','Điều phối company move qua set 2'),
+T('kha',1,'11:00','Ăn trưa 11:00–12:00, nắm tiến độ set 2'),
+T('kha',1,'13:55','Nắm tiến độ đổi set Tết nhà Hoàng'),
+T('kha',1,'15:25','Nắm tiến độ đổi set nhà Duy'),
+T('kha',1,'19:45','Wrap: các team thu dọn xong'),
 T('vu',1,'6:30','Align agency, client trước giờ bấm máy 07:00'),
 T('vu',1,null,'Bán từng shot: bấm "Client duyệt" ở danh sách shot bên dưới')
 ];
@@ -344,6 +352,7 @@ for(const d of[2,3])TASKS.push(T('anh_',d,null,'Intercom, đàm'),T('anh_',d,nul
  T('mixen',d,null,'Đủ food, set, product theo checklist bên dưới'),
  T('nhat',d,null,'Điều set'),T('nhat',d,null,'Align basecamp các team'),T('nhat',d,null,'Làm việc với AD, Dir, DP'),
  T('te',d,null,'Điều phối overall'),T('te',d,null,'Align client, agency, product'),T('te',d,null,'Chốt các mục "Cần chốt" bên dưới'),
+ T('kha',d,null,'Điều phối overall cùng Thùy Em'),T('kha',d,null,'Nắm tiến độ các team'),
  T('vu',d,null,'Bán shot'),T('vu',d,null,'Align client, agency'));
 {const c={};TASKS.forEach(t=>{const k=t.p+t.day;c[k]=(c[k]||0)+1;t.id='t.'+k+'.'+c[k]})}
 const CARS=[
