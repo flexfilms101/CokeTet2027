@@ -364,7 +364,7 @@ let sync={rev:0,dirty:{},by:'',code:'',state:'',last:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 let ui={tab:'live',day:1,per:'anh_',cday:1,pday:0};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(KEY+'_ui')||'{}'))}catch(e){}
-try{Object.assign(sync,JSON.parse(localStorage.getItem(KEY+'_sync')||'{}'));sync.by=localStorage.getItem('bd-name')||'';sync.code=localStorage.getItem('bd-code')||''}catch(e){}
+try{Object.assign(sync,JSON.parse(localStorage.getItem(KEY+'_sync')||'{}'));sync.by=localStorage.getItem('bd-name')||'';sync.code=localStorage.getItem('pc-code')||localStorage.getItem('bd-code')||''}catch(e){}
 let openN=new Set(),simOff=0,simBak=null,saveBad=false;
 const save=()=>{try{if(!simOff){localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'_sync',JSON.stringify({rev:sync.rev,dirty:sync.dirty}))}localStorage.setItem(KEY+'_ui',JSON.stringify(ui))}catch(e){if(!saveBad){saveBad=true;toast('Trình duyệt này không lưu được. Mở bằng Chrome hoặc Safari.')}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -527,8 +527,8 @@ function sy(){const b=$('#sy');if(!API){b.hidden=true;return}const q=Object.keys
  else b.textContent=sync.state=='ok'?`${sync.by} · đã nối team · cập nhật ${hmT(sync.last)}`:`${sync.by} · đang nối team…`}
 function allDirty(){for(const g of['d','n','c'])for(const i in st[g])sync.dirty[g+':'+i]=1;if(st.lt)sync.dirty['l:live']=1}
 addEventListener('submit',async e=>{if(e.target.id!='cf')return;e.preventDefault();const by=$('#cn').value.trim(),code=$('#cc').value.trim();if(!by||!code)return;$('#ce').textContent='Đang kiểm tra…';
- try{const j=await post({a:'ping',code});if(!j.ok){$('#ce').textContent='Sai mã truy cập.';return}}catch(x){$('#ce').textContent='Không kết nối được. Thử lại.';return}
- sync.by=by;sync.code=code;sync.state='';try{localStorage.setItem('bd-name',by);localStorage.setItem('bd-code',code)}catch(x){}
+ try{const j=await post({a:'bdSync',bd:BDN,code,by,since:9e15,ch:[]});if(!j.ok){$('#ce').textContent=j.err=='code'?'Sai mã truy cập.':'Máy chủ đang bận. Thử lại.';return}}catch(x){$('#ce').textContent='Không kết nối được. Thử lại.';return}
+ sync.by=by;sync.code=code;sync.state='';try{localStorage.setItem('bd-name',by);localStorage.setItem('pc-code',code)}catch(x){}
  $('#ce').textContent='';$('#cc').value='';$('#cd').close();allDirty();save();doSync(1);toast('Đã nối, chào '+by)});
 addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!typing()){pend=false;lastKey='';render(1)}},200));
 addEventListener('online',()=>doSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});
