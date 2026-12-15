@@ -72,7 +72,10 @@ h3{font-size:15px}
 .row.cur{background:#FBE3DC;box-shadow:inset 0 0 0 2px var(--red)}
 .ph{display:inline-block;background:#FFD54A;color:#3A1A12;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;white-space:nowrap;letter-spacing:.3px}
 .row.still{background:#FFF1BF}.row.still.cur{background:#FBE3DC}tr.still td{background:#FFF1BF}.isph{background:#FFF1BF;border-radius:8px;padding:0 8px;margin:0 -8px}
-.row.done{opacity:.62}
+.row.done{opacity:.62}.row.done.cur{opacity:1}
+.tk{display:flex;align-items:center;gap:8px;text-align:left}.tk i{width:20px;height:20px;border:2px solid #A8967E;border-radius:5px;flex:none;background:#fff;display:grid;place-items:center;font:800 14px/1 sans-serif;color:#fff}
+.tk[aria-checked=true] i{background:var(--red);border-color:var(--red)}.tk[aria-checked=true] i::before{content:"✓"}.tk.q[aria-checked=true]{border-color:var(--red);color:var(--red);font-weight:800}
+.pk{display:block;font-weight:700;margin:14px 0 0}.pk select{display:block;width:100%;min-height:48px;margin-top:6px;border:2px solid var(--red);border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;padding:8px 10px}
 .row .act{font-size:14px;margin-top:4px}
 .row .pr{font-size:13px;font-weight:600;color:var(--red);margin-top:4px}
 .btns{display:flex;flex-direction:column;gap:6px}
@@ -419,7 +422,7 @@ function shotCard(r,L){const s=byS(r.set);const a=[...r.prod.map((x,i)=>[`s.${r.
  ${r.tal.length?`<div class="cat"><h4>Talent</h4>${item(`s.${r.id}.tal`,r.tal.join(', '),{x:r.look?'Look '+r.look:''})}</div>`:''}
  <div class="cat"><h4>Chốt shot</h4>${item(`s.${r.id}.ok`,'Client duyệt')}</div></div></div>`}
 function due(L){const n=nowM();if(n<CS[0].s-720)return[];return TASKS.filter(t=>t.day==1&&t.at!=null&&!on(t.id)&&eta(L,t.at)<=n+30).sort((a,b)=>a.at-b.at)}
-function tabLive(){const L=live(),r=CS[L.i];let h='';
+function tabLive(){const L=live(),r=CS[L.i];let h=`<label class="pk">Chọn shot đang quay<select id="pk"><option value="">Theo giờ callsheet</option>${CS.map((x,i)=>`<option value="${i}"${st.live&&i==L.i?' selected':''}>${x.brk?hm(x.s)+' · '+esc(x.brk):hm(x.s)+' · Shot '+esc(no(x))+(ph(x.id)?' (chụp hình)':'')+' · '+esc(x.act.length>38?x.act.slice(0,37)+'…':x.act)}</option>`).join('')}</select></label>`;
  if(r&&!r.brk)h+=`<h2>Đang quay</h2>`+shotCard(r,L);
  else if(r){h+=`<h2>${esc(r.brk)}</h2><div class="card">${esc(r.d)}</div>`}
  else if(L.i<0)h+=`<h2>Chưa tới giờ quay</h2><div class="card">Crew call 05:00, bấm máy 07:00 tại Cà phê lòng đỏ trứng, 12/7 Đào Duy Anh. Chọn tên ở tab Phân công để xem việc của mình.</div>`;
@@ -428,10 +431,10 @@ function tabLive(){const L=live(),r=CS[L.i];let h='';
  if(D.length)h+=`<h2>Việc tới giờ, chưa tick (${D.length})</h2><div class="card">${li(nw)}${od.length?`<details><summary>Trễ hơn 45 phút, chưa tick (${od.length})</summary>${li(od)}</details>`:''}</div>`;
  const up=CS.slice(Math.max(0,L.i+1)).filter(x=>!x.brk).slice(0,2);
  if(up.length&&L.i<CS.length)h+=`<h2>Chuẩn bị tiếp</h2><div class="grid g2">${up.map(x=>`<div class="card"><div class="hd"><span>${tag(x)} <b class="num">${hm(eta(L,x.s))}</b></span><span class="sub">${byS(x.set).name}${x.look?' · '+x.look:''}</span></div><p style="margin:8px 0 4px">${esc(x.act)}</p>${x.prod.map((p,i)=>item(`s.${x.id}.p${i}`,p)).join('')}${x.props.map((p,i)=>item(`s.${x.id}.r${i}`,p)).join('')}</div>`).join('')}</div>`;
- h+=`<div class="hd" style="margin-top:26px"><h2 style="margin:0">Callsheet D1 · 16/12</h2><span>${st.live?`<button class="btn" data-a="auto">Về giờ callsheet</button> `:''}<button class="btn" data-a="sim">Xem thử giờ khác</button></span></div><p class="sub">Trễ hay sớm thì bấm "Đang quay" ở shot thật, giờ các shot sau tự dời theo. ${pt} = shot chụp hình, không quay.</p><div class="tl">${CS.map((x,i)=>row(x,i,L)).join('')}</div>`;return h}
+ h+=`<div class="hd" style="margin-top:26px"><h2 style="margin:0">Callsheet D1 · 16/12</h2><span>${st.live?`<button class="btn" data-a="auto">Về giờ callsheet</button> `:''}<button class="btn" data-a="sim">Xem thử giờ khác</button></span></div><p class="sub">Tick "Đang quay" ở shot đang quay thật, cả team thấy theo và giờ các shot sau tự dời. Bỏ tick thì quay về giờ callsheet. ${pt} = shot chụp hình, không quay.</p><div class="tl">${CS.map((x,i)=>row(x,i,L)).join('')}</div>`;return h}
 function row(x,i,L){const e=eta(L,x.s),sh=i>L.i&&Math.abs(L.delay)>=1&&L.i>=0,cur=i==L.i,dn=on('s.'+x.id);
  const tm=`<div class="tm num">${sh?`<s>${hm(x.s)}</s>`:''}${cur&&L.manual?hm(L.start):hm(e)}<small>${dur(x.e-x.s)}</small></div>`;
- const b=`<div class="btns">${cur?`<span class="tag late" style="padding:7px 10px;text-align:center">Đang ở đây</span>`:`<button class="btn" data-a="set" data-v="${i}">Đang quay</button>`}<button class="btn${dn?' on':''}" data-a="done" data-v="s.${x.id}">${dn?'Đã xong':'Xong'}</button><button class="btn" data-a="note" data-v="s.${x.id}"${note('s.'+x.id)?' style="color:var(--red)"':''}>Ghi chú</button></div>`;
+ const b=`<div class="btns"><button class="btn tk q" role="checkbox" aria-checked="${!!(cur&&st.live)}" data-a="set" data-v="${i}"><i></i>${x.brk?'Đang ở mục này':'Đang quay'}</button><button class="btn tk" role="checkbox" aria-checked="${dn}" data-a="done" data-v="s.${x.id}"><i></i>Xong</button><button class="btn" data-a="note" data-v="s.${x.id}"${note('s.'+x.id)?' style="color:var(--red)"':''}>Ghi chú</button></div>`;
  const n=`<div style="grid-column:1/-1">${noteBox('s.'+x.id)}</div>`;
  if(x.brk)return`<div class="row brk${cur?' cur':''}${dn&&!cur?' done':''}" id="r${i}">${tm}<div><b>${esc(x.brk)}</b><div class="sub">${esc(x.d)}</div></div>${b}${n}</div>`;
  return`<div class="row${ph(x.id)?' still':''}${cur?' cur':''}${dn&&!cur?' done':''}" id="r${i}">${tm}${img('r.'+x.id,'Board '+no(x))}<div>${tag(x)} <span class="sub">${esc(x.cam)}${x.lens?' · '+x.lens:''}</span><div class="act">${esc(x.act)}</div>${x.prod.length?`<div class="pr">${esc(x.prod.join(' · '))}</div>`:''}${x.props.length?`<div class="sub">${esc(x.props.join(' · '))}</div>`:''}<div class="sub">${esc(x.tal.join(', '))}${x.look?' ('+x.look+')':''}</div></div>${b}${n}</div>`}
@@ -497,14 +500,14 @@ function head(){const L=live(),n=nowM(),r=CS[L.i],d=new Date(real());
  const bn=$('#bn');bn.hidden=!r;bn.textContent=r?(r.brk?'Xong, qua tiếp':`Xong ${no(r)}, qua tiếp`):'';
  const s=$('#sim');s.hidden=!simOff;sy();if(simOff)s.innerHTML='Đang xem thử giờ khác. <button data-a="simoff">Về giờ thật</button>';
  const k=L.i+'|'+Math.round(L.delay)+'|'+due(L).length,f=document.activeElement;
- if(k!=lastKey){const first=!lastKey;lastKey=k;if(!first&&(ui.tab=='live'||ui.tab=='per')&&!(f&&/TEXTAREA|INPUT/.test(f.tagName)&&f.type!='checkbox'))render(1);else if(!first&&f&&/TEXTAREA|INPUT/.test(f.tagName))lastKey='x'}}
+ if(k!=lastKey){const first=!lastKey;lastKey=k;if(!first&&(ui.tab=='live'||ui.tab=='per')&&!(f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName)&&f.type!='checkbox'))render(1);else if(!first&&f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName))lastKey='x'}}
 const nt=x=>Math.max(Date.now(),x?x.t+1:0);
 function mark(k){if(simOff)return;sync.dirty[k]=1;save();clearTimeout(mark.t);mark.t=setTimeout(doSync,k[0]=='n'?1500:300)}
 function setD(id,v){st.d[id]={v:v?1:0,t:nt(st.d[id]),by:sync.by};mark('d:'+id)}
 // ---------- ĐỒNG BỘ TEAM ----------
 const pick=k=>{const g=k[0],i=k.slice(2);return g=='l'?{v:st.live,t:st.lt||0}:st[g][i]};
 let busy=false,again=false,pend=false;
-const typing=()=>{const f=document.activeElement;return f&&/TEXTAREA|INPUT/.test(f.tagName)&&f.type!='checkbox'};
+const typing=()=>{const f=document.activeElement;return f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName)&&f.type!='checkbox'};
 function post(b){const c=new AbortController(),to=setTimeout(()=>c.abort(),30000);return fetch(API,{method:'POST',body:JSON.stringify(b),signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(to))}
 async function doSync(full){
  if(!API||!sync.code||simOff)return;if(busy){again=true;return}busy=true;
@@ -539,13 +542,15 @@ addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)
   if(j.lt>(st.lt||0)){st.live=j.live;st.lt=j.lt;mark('l:live')}save();render(1);toast('Đã gộp '+c+' mục')});e.target.value=''}});
 addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.n;if(k){st.n[k]={v:e.target.value,t:nt(st.n[k]),by:sync.by};mark('n:'+k);document.querySelectorAll('.nb[data-a=note][data-v="'+k+'"]').forEach(b=>b.classList.toggle('has',!!e.target.value))}});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='addi')act('add')});
-function setLive(i){if(nowM()<240){toast('Chưa tới giờ quay ngày 16/12');return}st.live={i,at:nowM()};st.lt=nt({t:st.lt||0});mark('l:live');lastKey='';render(1)}
+function autoLive(){st.live=null;st.lt=nt({t:st.lt||0});mark('l:live');lastKey='';render(1);toast('Về giờ callsheet')}
+addEventListener('change',e=>{if(e.target.id!='pk')return;const v=e.target.value;e.target.blur();if(v==='')autoLive();else{setLive(+v);if(st.live)toast('Đang ở '+(CS[+v].brk||'shot '+no(CS[+v])))}});
+function setLive(i){if(nowM()<240){toast('Chọn được từ 04:00 ngày 16/12. Muốn thử trước, bấm "Xem thử giờ khác"');lastKey='';render(1);return}st.live={i,at:nowM()};st.lt=nt({t:st.lt||0});mark('l:live');lastKey='';render(1)}
 function act(a,v,el){
  if(a=='tab'){ui.tab=v;save();render();scrollTo(0,0)}
  else if(a=='ui'){ui[el.dataset.k2]=isNaN(v)?v:+v;save();render(1)}
  else if(a=='next'){const L=live(),r=CS[L.i];if(!r)return;setD('s.'+r.id,1);setLive(L.i+1);toast('Đã xong '+(r.brk||'shot '+no(r)))}
- else if(a=='set'){setLive(+v);nowM()<240||toast('Đang ở '+(CS[v].brk||'shot '+no(CS[v])))}
- else if(a=='auto'){st.live=null;st.lt=nt({t:st.lt||0});mark('l:live');lastKey='';render(1)}
+ else if(a=='set'){if(st.live&&st.live.i==+v){autoLive();return}setLive(+v);nowM()<240||toast('Đang ở '+(CS[v].brk||'shot '+no(CS[v])))}
+ else if(a=='auto')autoLive();
  else if(a=='done'){setD(v,!on(v));render(1)}
  else if(a=='note'){const was=openN.has(v);was?openN.delete(v):openN.add(v);document.querySelectorAll('[data-nb="'+v+'"]').forEach(b=>{b.outerHTML=noteBox(v)});if(!was){const n=el.closest('.row')||el.closest('.it').nextElementSibling;const t=n&&n.querySelector('textarea');t&&t.focus()}}
  else if(a=='go'){ui.tab='list';ui.cday=byS(v).day;save();render();const s=$('#set-'+v);s&&s.scrollIntoView()}
