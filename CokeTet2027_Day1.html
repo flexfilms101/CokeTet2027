@@ -271,7 +271,7 @@ T('anh_',1,'5:00','In ấn cùng Nhi: callsheet D1 v5a'),
 T('anh_',1,'6:30','Intercom sẵn sàng'),
 T('anh_',1,'6:30','Bộ đàm sẵn sàng: kênh 1 On Set, 3 Catering, 5 Art, còn lại Open'),
 T('anh_',1,'6:45','Lock đường hẻm, standby tới hết Extra 1 (Nhi, Châu phụ)'),
-T('anh_',1,'9:45','Company move: xe đoàn chở qua set 2. Đi xe Key Crew, điểm danh đủ 9 người'),
+T('anh_',1,'9:45','Company move: xe đoàn chở qua set 2. Đi xe Key Crew, điểm danh đủ 10 người'),
 T('anh_',1,'9:45','Thu intercom, đàm, mang qua set 2'),
 T('nhi',1,'5:00','Điều xe Key Crew: đón Dir 05:00, đón DP 05:15, 05:30 tập trung. Cả đoàn còn lại tự túc tới hẻm'),
 T('nhi',1,'5:00','In ấn cùng Ánh'),
@@ -338,7 +338,7 @@ T('te',1,'16:30','Chốt món Mẹ nấu (35B) và trái cây passing','duy'),
 T('te',1,'19:00','Align Lon Tài shot 17','duy'),
 T('kha',1,'5:00','Có mặt hẻm (tự túc), nắm tiến độ các team cùng Thùy Em'),
 T('kha',1,'6:45','Các team sẵn sàng, bấm máy 07:00'),
-T('kha',1,'9:45','Điều phối company move qua set 2 (tự túc)'),
+T('kha',1,'9:45','Điều phối company move qua set 2, đi xe Key Crew'),
 T('kha',1,'11:00','Ăn trưa 11:00–12:00, nắm tiến độ set 2'),
 T('kha',1,'13:55','Nắm tiến độ đổi set Tết nhà Hoàng'),
 T('kha',1,'15:25','Nắm tiến độ đổi set nhà Duy'),
@@ -357,9 +357,9 @@ for(const d of[2,3])TASKS.push(T('anh_',d,null,'Intercom, đàm'),T('anh_',d,nul
 {const c={};TASKS.forEach(t=>{const k=t.p+t.day;c[k]=(c[k]||0)+1;t.id='t.'+k+'.'+c[k]})}
 const CARS=[
  {n:'Xe khách',who:'Qua set 2 · Nhi phụ trách',l:[]},
- {n:'Xe Key Crew',who:'Qua set 2',l:['Dir','DP','Art','AD','Focus','Q Take','DIT','Mixen','Ánh']},
+ {n:'Xe Key Crew',who:'Qua set 2',l:['Dir','DP','Art','AD','Focus','Q Take','DIT','Mixen','Ánh','Kha']},
  {n:'Xe Talent & Wardrobe',who:'Qua set 2 · Ưu tiên talent chính, còn chỗ mới xếp thêm 8 extra',l:['Bố Duy','Mẹ Duy','Em gái Duy','Duy','Stylist 1','Stylist 2','Stylist 3','Makeup 1','Makeup 2','Makeup 3','Châu','Take care','8 extra (nếu còn chỗ)']},
- {n:'Tự túc',who:'Tự qua set 2',l:['Nhật','Thùy Em','Kha']}
+ {n:'Tự túc',who:'Tự qua set 2',l:['Nhật','Thùy Em']}
 ];
 const AM=[['5:00','Xe Key Crew đón Dir'],['5:15','Xe Key Crew đón DP'],['5:30','Tập trung']];
 const CREW=[['05:00','Production: Flex Films'],['05:00','Location: a Dũng, a Thịnh, Kiên'],['05:00','Catering: SC Team'],['05:00','Make up: Hoàng Vinh Team'],['05:00','Wardrobe: Stylus Team'],['05:00','Camera: PS Vietnam'],['05:00','Lighting: PS Vietnam'],['05:00','Gaffer: chú Hải, anh Tuấn'],['05:00','Art Department: Sang Team'],['05:00','Food Stylist: Lubu Team'],['05:30','Focus Puller: Huy Phùng'],['05:30','Art Director: Thirty Tree'],['05:30','AD: Chop TN'],['05:45','Director: Daniel Marjan'],['05:45','DOP: Tahsh Khemlani'],['06:00','QTAKE: Hi Koi Team'],['06:30','Sound: Thọ'],['06:30','Agency'],['06:45','Client']];
